@@ -18,6 +18,17 @@
             >
                 <path d="M 0 0 L 10 5 L 0 10 z" class="dronobox-motor-map__arrowhead" />
             </marker>
+            <marker
+                id="dronobox-twisthead"
+                viewBox="0 0 10 10"
+                refX="5"
+                refY="5"
+                markerWidth="4"
+                markerHeight="4"
+                orient="auto-start-reverse"
+            >
+                <path d="M 0 0 L 10 5 L 0 10 z" class="dronobox-motor-map__twisthead" />
+            </marker>
         </defs>
 
         <text x="130" y="16" text-anchor="middle" class="dronobox-motor-map__front">
@@ -34,6 +45,19 @@
             class="dronobox-motor-map__arm"
         />
         <polygon :points="bodyPoints" class="dronobox-motor-map__body" />
+        <!-- Direction puzzle: which way the propellers twist the frame, stronger the more they disagree. -->
+        <g
+            v-if="twist"
+            class="dronobox-motor-map__twist"
+            :style="{ opacity: 0.3 + 0.7 * Math.min(1, Math.abs(twist) / 4) }"
+        >
+            <path
+                v-for="centre in [0, 90, 180, 270]"
+                :key="centre"
+                :d="twistArc(centre, twist > 0 ? 'ccw' : 'cw')"
+                marker-end="url(#dronobox-twisthead)"
+            />
+        </g>
         <path :d="`M ${CENTER.x} ${CENTER.y - 22} l -9 14 h 18 z`" class="dronobox-motor-map__fc-arrow" />
 
         <g
@@ -110,6 +134,11 @@ const props = defineProps<{
     revealAll?: boolean;
     /** Edit mode: show these directions instead of the kit's; a tap asks to flip a motor. */
     directions?: Record<number, SpinDirection> | null;
+    /**
+     * Direction puzzle: clockwise props minus counter-clockwise ones. Each prop twists the frame
+     * the other way, so a positive sum turns the frame counter-clockwise.
+     */
+    twist?: number | null;
     disabled?: boolean;
 }>();
 
@@ -156,6 +185,16 @@ function propSpinClass(motor: KitMotor): string {
         return "spin-unknown";
     }
     return motor.direction === "cw" ? "spin-cw" : "spin-ccw";
+}
+
+/** A short arc around the body centred on `centre` degrees (clockwise from the right, as on screen). */
+function twistArc(centre: number, direction: SpinDirection): string {
+    const r = 52;
+    const half = 22;
+    const [from, to] = direction === "cw" ? [centre - half, centre + half] : [centre + half, centre - half];
+    const point = (deg: number) =>
+        `${CENTER.x + r * Math.cos((deg * Math.PI) / 180)} ${CENTER.y + r * Math.sin((deg * Math.PI) / 180)}`;
+    return `M ${point(from)} A ${r} ${r} 0 0 ${direction === "cw" ? 1 : 0} ${point(to)}`;
 }
 
 /** A third of a circle just outside the prop disc, drawn in the motor's direction of travel. */
@@ -302,8 +341,29 @@ function arcPath(motor: { x: number; y: number; direction: KitMotor["direction"]
     &.is-edit.is-disabled &__motor {
         cursor: default;
     }
+    // In the puzzle every prop turns the way it is set, so the pattern reads at a glance.
+    &.is-edit &__prop {
+        &.spin-cw {
+            animation: dronobox-spin 1.4s linear infinite;
+        }
+        &.spin-ccw {
+            animation: dronobox-spin 1.4s linear infinite reverse;
+        }
+    }
+    &__twist path {
+        fill: none;
+        stroke: var(--dronobox-ink);
+        stroke-width: 3;
+        stroke-linecap: round;
+    }
+    &__twisthead {
+        fill: var(--dronobox-ink);
+    }
 
     @media (prefers-reduced-motion: reduce) {
+        &.is-edit &__prop {
+            animation: none;
+        }
         &__motor.is-spinning &__prop {
             &.spin-cw,
             &.spin-ccw {

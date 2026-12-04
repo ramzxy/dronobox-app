@@ -4,7 +4,10 @@
             <header class="dbx__bar">
                 <div class="dbx__brand">
                     <strong>DronoBox</strong>
-                    <span>{{ DRONOBOX_KIT.name }}</span>
+                    <span v-if="isVirtual" class="dbx__virtual">
+                        <UIcon name="i-lucide-monitor" />{{ $t("dronobox:virtualTitle") }}
+                    </span>
+                    <span v-else>{{ DRONOBOX_KIT.name }}</span>
                 </div>
                 <p class="dbx__where">
                     <span>{{ $t("dronobox:stepOf", { n: store.stepIndex + 1, total: DRONOBOX_STEPS.length }) }}</span>
@@ -73,46 +76,80 @@
                     <p v-if="loadFailed" class="dbx__note is-bad">{{ $t("dronobox:loadFailed") }}</p>
                     <Transition name="dbx-swap" mode="out-in">
                         <div :key="`${store.step}-${motorPhase}`" class="dbx__lesson-inner">
-                            <!-- 1. Meet the parts -->
+                            <!-- 1. Check the parts: the map picks a part, the card stays put and explains it -->
                             <template v-if="store.step === 'meet'">
                                 <h1>{{ $t("dronobox:meetTitle") }}</h1>
                                 <p class="dbx__lead">{{ $t("dronobox:meetLead") }}</p>
-                                <div class="dbx__assembly">
-                                    <label for="dbx-assembly">{{ $t("dronobox:assemblyLabel") }}</label>
-                                    <input
-                                        id="dbx-assembly"
-                                        v-model.number="assembly"
-                                        type="range"
-                                        min="0"
-                                        max="1"
-                                        step="0.01"
-                                    />
-                                    <div>
-                                        <span>{{ $t("dronobox:assemblyClosed") }}</span
-                                        ><span>{{ $t("dronobox:assemblyOpen") }}</span>
-                                    </div>
-                                </div>
-                                <ul class="dbx__parts" :aria-label="$t('dronobox:meetListLabel')">
-                                    <li v-for="part in KIT_PARTS" :key="part">
-                                        <button
-                                            type="button"
-                                            class="dbx__part"
-                                            :class="{ 'is-active': activePart === part, 'is-checked': isChecked(part) }"
-                                            :aria-pressed="pickedPart === part"
-                                            @click="pickPart(part)"
-                                            @mouseenter="hoverPart = part"
-                                            @mouseleave="hoverPart = null"
-                                        >
-                                            <span class="dbx__part-box" aria-hidden="true">
-                                                <UIcon v-if="isChecked(part)" name="i-lucide-check" />
-                                            </span>
-                                            {{ $t(`dronobox:${partKey(part)}`) }}
-                                            <span v-if="isChecked(part)" class="sr-only">{{
-                                                $t("dronobox:meetChecked")
-                                            }}</span>
-                                        </button>
-                                    </li>
-                                </ul>
+                                <PartsMap
+                                    :active="activePart"
+                                    :checked="store.checkedParts"
+                                    @pick="pickPart"
+                                    @hover="hoverPart = $event"
+                                />
+                                <article v-if="pickedPart" class="dbx__partcard">
+                                    <header class="dbx__partcard-head">
+                                        <span>{{
+                                            $t("dronobox:meetPartOf", {
+                                                n: KIT_PARTS.indexOf(pickedPart) + 1,
+                                                total: KIT_PARTS.length,
+                                            })
+                                        }}</span>
+                                        <UButton
+                                            size="xs"
+                                            color="neutral"
+                                            variant="ghost"
+                                            icon="i-lucide-chevron-left"
+                                            :aria-label="$t('dronobox:meetPrevious')"
+                                            @click="stepPart(-1)"
+                                        />
+                                        <UButton
+                                            size="xs"
+                                            color="neutral"
+                                            variant="ghost"
+                                            icon="i-lucide-chevron-right"
+                                            :aria-label="$t('dronobox:meetNext')"
+                                            @click="stepPart(1)"
+                                        />
+                                    </header>
+                                    <Transition name="dbx-fade" mode="out-in">
+                                        <div :key="pickedPart" class="dbx__partcard-body" aria-live="polite">
+                                            <h2>
+                                                {{ $t(`dronobox:${partKey(pickedPart)}`) }}
+                                                <span v-if="isChecked(pickedPart)" class="dbx__partcard-done">
+                                                    <UIcon name="i-lucide-check" />{{ $t("dronobox:meetChecked") }}
+                                                </span>
+                                            </h2>
+                                            <p class="dbx__partcard-what">
+                                                {{ $t(`dronobox:${partKey(pickedPart)}Fact`) }}
+                                            </p>
+                                            <p class="dbx__partcard-links">
+                                                {{ $t(`dronobox:${partKey(pickedPart)}Links`) }}
+                                            </p>
+                                            <section class="dbx__partcard-check">
+                                                <h3>{{ $t("dronobox:meetCheckLabel") }}</h3>
+                                                <p>{{ $t(`dronobox:${partKey(pickedPart)}Check`) }}</p>
+                                            </section>
+                                        </div>
+                                    </Transition>
+                                    <footer class="dbx__partcard-actions">
+                                        <UButton
+                                            :color="isChecked(pickedPart) ? 'neutral' : 'primary'"
+                                            :variant="isChecked(pickedPart) ? 'outline' : 'solid'"
+                                            :icon="isChecked(pickedPart) ? 'i-lucide-check' : undefined"
+                                            :trailing-icon="isChecked(pickedPart) ? undefined : 'i-lucide-arrow-right'"
+                                            :label="
+                                                isChecked(pickedPart)
+                                                    ? $t('dronobox:meetChecked')
+                                                    : $t('dronobox:meetLooksRight')
+                                            "
+                                            @click="confirmPart(pickedPart)"
+                                        />
+                                        <small>{{ $t("dronobox:meetNotRight") }}</small>
+                                    </footer>
+                                </article>
+                                <p v-else-if="allPartsChecked" class="dbx__note is-ok">
+                                    <UIcon name="i-lucide-check-circle-2" />{{ $t("dronobox:meetAllChecked") }}
+                                </p>
                                 <footer class="dbx__actions">
                                     <span class="dbx__count">
                                         {{
@@ -132,182 +169,36 @@
                                 </footer>
                             </template>
 
-                            <!-- 2. Gyroscope -->
+                            <!-- 2. Gyroscope: how fast the drone turns, and the tilt game -->
                             <template v-else-if="store.step === 'gyro'">
                                 <h1>{{ $t("dronobox:gyroTitle") }}</h1>
                                 <p class="dbx__lead">{{ $t("dronobox:gyroLead") }}</p>
-                                <div class="dbx__axes" role="group" :aria-label="$t('dronobox:exploreAxes')">
-                                    <button
-                                        v-for="axis in axes"
-                                        :key="axis.key"
-                                        type="button"
-                                        class="dbx__axis"
-                                        :class="[
-                                            `is-${axis.key}`,
-                                            {
-                                                'is-moving': axis.moving,
-                                                'is-done': axis.done,
-                                                'is-demo': axisDemo?.axis === axis.key,
-                                            },
-                                        ]"
-                                        :style="{ '--fill': axis.peak / 100 }"
-                                        :aria-pressed="axisDemo?.axis === axis.key"
-                                        @click="showAxis(axis.key)"
-                                        @keydown.left.prevent="turnAxis(-5)"
-                                        @keydown.down.prevent="turnAxis(-5)"
-                                        @keydown.right.prevent="turnAxis(5)"
-                                        @keydown.up.prevent="turnAxis(5)"
-                                    >
-                                        <span class="dbx__axis-name">
-                                            {{ $t(`dronobox:axis${axis.label}`) }}
-                                            <UIcon v-if="axis.done" name="i-lucide-check" />
-                                        </span>
-                                        <strong>{{ axis.value }}°</strong>
-                                        <span class="dbx__axis-move">{{ $t(`dronobox:axis${axis.label}Move`) }}</span>
-                                        <i class="dbx__axis-meter"></i>
-                                    </button>
-                                </div>
-                                <p class="dbx__hint">
-                                    {{ axisDemo ? $t("dronobox:axisDemoHint") : $t("dronobox:gyroTask") }}
-                                </p>
-                                <section v-if="!axisDemo" class="dbx__game" :class="`is-${game.state}`">
-                                    <div>
-                                        <h2>{{ $t("dronobox:gameTitle") }}</h2>
-                                        <p v-if="game.state === 'done'" class="dbx__game-score">
-                                            {{ $t("dronobox:gameDone", { seconds: game.seconds.toFixed(1) }) }}
-                                        </p>
-                                        <p v-else>
-                                            {{
-                                                game.state === "playing"
-                                                    ? $t("dronobox:gamePlaying")
-                                                    : $t("dronobox:gameLead")
-                                            }}
-                                        </p>
-                                    </div>
-                                    <UButton
-                                        v-if="game.state !== 'playing'"
-                                        color="neutral"
-                                        variant="outline"
-                                        icon="i-lucide-play"
-                                        :label="
-                                            game.state === 'done' ? $t('dronobox:gameAgain') : $t('dronobox:gameStart')
-                                        "
-                                        @click="startGame"
-                                    />
-                                    <UButton
-                                        v-else
-                                        color="neutral"
-                                        variant="ghost"
-                                        :label="$t('dronobox:gameStop')"
-                                        @click="stopGame"
-                                    />
-                                </section>
-                                <section class="dbx__why">
-                                    <h2>{{ $t("dronobox:whyTitle") }}</h2>
-                                    <p>{{ $t("dronobox:gyroWhy") }}</p>
-                                </section>
-                                <footer class="dbx__actions">
-                                    <UButton
-                                        size="lg"
-                                        trailing-icon="i-lucide-arrow-right"
-                                        :disabled="!gyroDone && !store.canSkip"
-                                        :label="gyroDone ? $t('dronobox:gyroConfirm') : $t('dronobox:gyroWaiting')"
-                                        @click="store.completeAndAdvance('gyro')"
-                                    />
-                                </footer>
+                                <GyroLesson
+                                    :lesson="gyro"
+                                    :demo-axis="axisDemo?.axis ?? null"
+                                    :can-skip="store.canSkip"
+                                    @show-axis="showAxis"
+                                    @turn="turnAxis"
+                                    @next="store.completeAndAdvance('gyro')"
+                                />
                             </template>
 
-                            <!-- 3. Board direction: see it go wrong, fix it, see it go right -->
+                            <!-- 3. Board direction: turn the arrow, tip the nose down, save what works -->
                             <template v-else-if="store.step === 'align'">
                                 <h1>{{ $t("dronobox:alignTitle") }}</h1>
                                 <p class="dbx__lead">{{ $t("dronobox:alignLead") }}</p>
-                                <ol class="dbx__flow">
-                                    <li :class="alignmentIsKit ? 'is-done' : 'is-active'">
-                                        <span class="dbx__flow-n">
-                                            <UIcon v-if="alignmentIsKit" name="i-lucide-check" /><template v-else
-                                                >1</template
-                                            >
-                                        </span>
-                                        <div>
-                                            <strong>{{ $t("dronobox:alignTry") }}</strong>
-                                            <p v-if="!alignmentIsKit" class="dbx__verdict" :class="`is-${noseVerdict}`">
-                                                {{ $t(`dronobox:alignVerdict_${noseVerdict}`) }}
-                                            </p>
-                                        </div>
-                                    </li>
-                                    <li :class="alignmentIsKit && !store.relevel ? 'is-done' : 'is-active'">
-                                        <span class="dbx__flow-n">
-                                            <UIcon
-                                                v-if="alignmentIsKit && !store.relevel"
-                                                name="i-lucide-check"
-                                            /><template v-else>2</template>
-                                        </span>
-                                        <div>
-                                            <strong>{{ $t("dronobox:alignFix") }}</strong>
-                                            <p class="dbx__setting">
-                                                <span>{{ $t("dronobox:alignSetting") }}</span>
-                                                <code>{{ alignmentLabel }}</code>
-                                                <template v-if="!alignmentIsKit">
-                                                    <UIcon name="i-lucide-arrow-right" />
-                                                    <code>CW 270°</code>
-                                                </template>
-                                            </p>
-                                            <p v-if="!alignmentIsKit" class="dbx__hint">
-                                                {{ $t("dronobox:alignTable") }}
-                                            </p>
-                                            <UButton
-                                                v-if="!alignmentIsKit"
-                                                icon="i-lucide-save"
-                                                :loading="alignmentBusy"
-                                                :disabled="!loaded"
-                                                :label="$t('dronobox:alignApply')"
-                                                @click="onApplyAlignment"
-                                            />
-                                            <div v-if="relevelling" class="dbx__relevel" role="status">
-                                                <i :style="{ '--fill': levelProgress / 100 }"></i>
-                                                <strong>{{ $t("dronobox:relevelTitle") }}</strong>
-                                                <span>{{ $t(`dronobox:still_${relevelState}`) }}</span>
-                                            </div>
-                                            <p v-if="alignmentError" class="dbx__note is-bad">{{ alignmentError }}</p>
-                                            <p v-else-if="alignment === null && loaded" class="dbx__hint">
-                                                {{ $t("dronobox:alignUnknown") }}
-                                            </p>
-                                        </div>
-                                    </li>
-                                    <li :class="alignmentIsKit && !store.relevel ? 'is-active' : 'is-todo'">
-                                        <span class="dbx__flow-n">3</span>
-                                        <div>
-                                            <strong>{{ $t("dronobox:alignRetry") }}</strong>
-                                            <p
-                                                v-if="alignmentIsKit && !store.relevel"
-                                                class="dbx__verdict"
-                                                :class="`is-${noseVerdict}`"
-                                            >
-                                                {{ $t(`dronobox:alignVerdict_${noseVerdict}`) }}
-                                            </p>
-                                        </div>
-                                    </li>
-                                </ol>
-                                <section class="dbx__why">
-                                    <h2>{{ $t("dronobox:whyTitle") }}</h2>
-                                    <p>{{ $t("dronobox:alignWhy") }}</p>
-                                </section>
-                                <footer class="dbx__actions">
-                                    <UButton
-                                        size="lg"
-                                        trailing-icon="i-lucide-arrow-right"
-                                        :disabled="(!alignmentIsKit || store.relevel) && !store.canSkip"
-                                        :label="$t('dronobox:alignConfirm')"
-                                        @click="store.completeAndAdvance('align')"
-                                    />
-                                    <UButton
-                                        color="neutral"
-                                        variant="ghost"
-                                        icon="i-lucide-rotate-cw"
-                                        :label="$t('dronobox:alignReplay')"
-                                        @click="replayAlign"
-                                    />
-                                </footer>
+                                <AlignLesson
+                                    v-model:choice="alignChoice"
+                                    :attitude="attitude"
+                                    :alignment="alignment"
+                                    :loaded="loaded"
+                                    :saving="alignmentBusy"
+                                    :error="alignmentError"
+                                    :relevel="relevelling ? { state: relevelState, progress: levelProgress } : null"
+                                    :ready="(alignmentIsKit && !store.relevel) || store.canSkip"
+                                    @save="onApplyAlignment"
+                                    @finish="store.completeAndAdvance('align')"
+                                />
                             </template>
 
                             <!-- 4. Accelerometer: a bubble level that calibrates once the drone is flat and still -->
@@ -382,59 +273,19 @@
                             <template v-else-if="store.step === 'motors'">
                                 <h1>{{ $t("dronobox:sandboxTitle") }}</h1>
                                 <p class="dbx__lead">{{ $t("dronobox:sandboxLead") }}</p>
-                                <div class="dbx__puzzle">
-                                    <MotorMap
-                                        :motors="DRONOBOX_KIT.motors"
-                                        :checks="{}"
-                                        :selected="null"
-                                        :spinning="null"
-                                        :directions="sandboxDirs"
-                                        :disabled="sandboxFlying"
-                                        @select="flipSandboxMotor"
-                                    />
-                                    <div class="dbx__twist" :style="{ '--twist': sandboxNet / 4 }">
-                                        <span>{{ $t("dronobox:twistLabel") }}</span>
-                                        <div class="dbx__twist-track"><i></i></div>
-                                        <strong>{{ $t(`dronobox:twist_${sandboxTwist}`) }}</strong>
-                                    </div>
-                                </div>
-                                <p
-                                    v-if="sandboxFlying || sandboxLanded"
-                                    class="dbx__note"
-                                    :class="sandboxOutcomeNow === 'stable' ? 'is-ok' : 'is-warn'"
-                                >
-                                    {{ $t(`dronobox:sandbox_${sandboxOutcomeNow}`) }}
-                                    <template v-if="sandboxHint">{{
-                                        $t(`dronobox:sandboxHint_${sandboxHint}`)
-                                    }}</template>
-                                </p>
-                                <section class="dbx__why">
-                                    <h2>{{ $t("dronobox:whyTitle") }}</h2>
-                                    <p>{{ $t("dronobox:motorsWhy") }}</p>
-                                </section>
-                                <footer class="dbx__actions">
-                                    <UButton
-                                        size="lg"
-                                        :color="sandboxStableFlown && !sandboxFlying ? 'neutral' : 'primary'"
-                                        :variant="sandboxFlying || sandboxStableFlown ? 'outline' : 'solid'"
-                                        :icon="
-                                            sandboxFlying
-                                                ? 'i-lucide-arrow-down-to-line'
-                                                : 'i-lucide-arrow-up-from-line'
-                                        "
-                                        :label="
-                                            sandboxFlying ? $t('dronobox:sandboxLand') : $t('dronobox:sandboxTakeOff')
-                                        "
-                                        @click="toggleSandboxFlight"
-                                    />
-                                    <UButton
-                                        v-if="sandboxStableFlown || store.canSkip"
-                                        size="lg"
-                                        trailing-icon="i-lucide-arrow-right"
-                                        :label="$t('dronobox:next')"
-                                        @click="finishMotorLesson"
-                                    />
-                                </footer>
+                                <DirectionPuzzle
+                                    :motors="DRONOBOX_KIT.motors"
+                                    :dirs="sandboxDirs"
+                                    :flying="sandboxFlying"
+                                    :landed="sandboxLanded"
+                                    :outcome="sandboxOutcomeNow"
+                                    :hint="sandboxHint"
+                                    :stable-flown="sandboxStableFlown"
+                                    :can-skip="store.canSkip"
+                                    @flip="flipSandboxMotor"
+                                    @toggle="toggleSandboxFlight"
+                                    @finish="finishMotorLesson"
+                                />
                             </template>
 
                             <!-- 6. Safety gate -->
@@ -473,108 +324,24 @@
                             <!-- 7. Real motor test, one motor at a time -->
                             <template v-else-if="store.step === 'spin'">
                                 <h1>{{ $t("dronobox:motorsTitle") }}</h1>
-                                <p class="dbx__lead">{{ $t("dronobox:motorsLead") }}</p>
-                                <div class="dbx__arm" :class="{ 'is-on': motorsTestingEnabled }">
-                                    <UIcon :name="motorsTestingEnabled ? 'i-lucide-zap' : 'i-lucide-lock'" />
-                                    <div>
-                                        <strong>{{
-                                            motorsTestingEnabled ? $t("dronobox:motorsOn") : $t("dronobox:motorsOff")
-                                        }}</strong>
-                                        <span>{{ $t("dronobox:motorsEnableHelp") }}</span>
-                                    </div>
-                                    <USwitch
-                                        v-model="motorsTestingEnabled"
-                                        size="xl"
-                                        :disabled="!motorStateReady"
-                                        :aria-label="$t('dronobox:motorsEnable')"
-                                    />
-                                </div>
-                                <div class="dbx__spin">
-                                    <MotorMap
-                                        :motors="DRONOBOX_KIT.motors"
-                                        :checks="store.motors"
-                                        :selected="selectedMotor"
-                                        :spinning="spinningMotor"
-                                        :reveal-all="store.instructorUnlocked"
-                                        @select="selectMotor"
-                                    />
-                                    <div v-if="selectedMotor !== null && selectedKitMotor" class="dbx__spin-panel">
-                                        <p class="dbx__spin-which">
-                                            <strong>M{{ selectedMotor }}</strong>
-                                            {{ $t(`dronobox:pos${capitalize(selectedKitMotor.position)}`) }}
-                                        </p>
-                                        <template v-if="currentCheck?.answer == null">
-                                            <UButton
-                                                size="xl"
-                                                block
-                                                class="dbx__hold"
-                                                icon="i-lucide-fan"
-                                                :color="spinningMotor === selectedMotor ? 'warning' : 'primary'"
-                                                :disabled="!motorsTestingEnabled"
-                                                :label="$t('dronobox:motorsHold', { n: selectedMotor })"
-                                                @pointerdown.prevent="onHoldStart"
-                                                @pointerup="onHoldEnd"
-                                                @pointerleave="onHoldEnd"
-                                                @pointercancel="onHoldEnd"
-                                                @contextmenu.prevent
-                                            />
-                                            <p v-if="!motorsTestingEnabled" class="dbx__hint">
-                                                {{ $t("dronobox:motorsUnlockFirst") }}
-                                            </p>
-                                            <Transition name="dbx-fade">
-                                                <div v-if="spunMotors.has(selectedMotor)" class="dbx__question">
-                                                    <p>{{ $t("dronobox:motorsQuestion") }}</p>
-                                                    <div class="dbx__answers">
-                                                        <button type="button" @click="answer('cw')">
-                                                            <UIcon name="i-lucide-rotate-cw" />
-                                                            {{ $t("dronobox:motorsCw") }}
-                                                        </button>
-                                                        <button type="button" @click="answer('ccw')">
-                                                            <UIcon name="i-lucide-rotate-ccw" />
-                                                            {{ $t("dronobox:motorsCcw") }}
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </Transition>
-                                        </template>
-                                        <div v-else class="dbx__result">
-                                            <p v-if="currentCheck.correct" class="dbx__note is-ok">
-                                                <UIcon name="i-lucide-check-circle-2" />
-                                                {{ $t("dronobox:motorsCorrect", { n: selectedMotor }) }}
-                                            </p>
-                                            <template v-else>
-                                                <p class="dbx__note is-bad">
-                                                    <UIcon name="i-lucide-circle-x" />
-                                                    {{ $t("dronobox:motorsWrong", { n: selectedMotor }) }}
-                                                </p>
-                                                <UButton
-                                                    color="neutral"
-                                                    variant="outline"
-                                                    icon="i-lucide-refresh-ccw"
-                                                    :label="$t('dronobox:motorsRetry')"
-                                                    @click="retryMotor"
-                                                />
-                                            </template>
-                                        </div>
-                                    </div>
-                                </div>
-                                <footer class="dbx__actions">
-                                    <span class="dbx__count">
-                                        {{
-                                            $t("dronobox:motorsProgress", {
-                                                done: motorsCorrect,
-                                                total: DRONOBOX_KIT.motors.length,
-                                            })
-                                        }}
-                                    </span>
-                                    <UButton
-                                        size="lg"
-                                        trailing-icon="i-lucide-arrow-right"
-                                        :disabled="!allMotorsCorrect && !store.canSkip"
-                                        :label="$t('dronobox:motorsDone')"
-                                        @click="finishMotors"
-                                    />
-                                </footer>
+                                <p class="dbx__lead">
+                                    {{ isVirtual ? $t("dronobox:motorsLeadVirtual") : $t("dronobox:motorsLead") }}
+                                </p>
+                                <SpinTest
+                                    v-model:unlocked="motorsTestingEnabled"
+                                    :motors="DRONOBOX_KIT.motors"
+                                    :checks="store.motors"
+                                    :selected="selectedMotor"
+                                    :spinning="spinningMotor"
+                                    :ready="motorStateReady"
+                                    :reveal-all="store.instructorUnlocked"
+                                    :can-skip="store.canSkip"
+                                    @select="selectMotor"
+                                    @level="onSpinLevel"
+                                    @answer="answer"
+                                    @retry="store.resetMotor($event)"
+                                    @finish="finishMotors"
+                                />
                             </template>
 
                             <!-- 8. Done -->
@@ -582,9 +349,9 @@
                                 <h1>{{ $t("dronobox:doneTitle") }}</h1>
                                 <p class="dbx__lead">{{ $t("dronobox:doneLead") }}</p>
                                 <ul class="dbx__checklist">
+                                    <li><UIcon name="i-lucide-unplug" />{{ $t("dronobox:doneDisconnect") }}</li>
                                     <li><UIcon name="i-lucide-fan" />{{ $t("dronobox:doneProps") }}</li>
                                     <li><UIcon name="i-lucide-arrow-up-from-line" />{{ $t("dronobox:doneHover") }}</li>
-                                    <li><UIcon name="i-lucide-unplug" />{{ $t("dronobox:doneDisconnect") }}</li>
                                 </ul>
                             </template>
                         </div>
@@ -623,43 +390,33 @@
                     class="dbx__stage"
                     :input="stageInput"
                     :highlight="stageHighlight"
-                    :fact="
-                        store.step === 'meet' && pickedPart
-                            ? {
-                                  part: pickedPart,
-                                  title: $t(`dronobox:${partKey(pickedPart)}`),
-                                  body: $t(`dronobox:${partKey(pickedPart)}Fact`),
-                                  check: $t(`dronobox:${partKey(pickedPart)}Check`),
-                                  checked: isChecked(pickedPart),
-                              }
-                            : null
-                    "
+                    :dim-labels="store.step === 'meet'"
                     @turn="turnAxis"
                     @pick="pickPart"
                     @hover="hoverPart = $event"
-                    @close="pickedPart = null"
-                    @confirm="confirmPart"
                 >
+                    <div v-if="store.step === 'meet'" class="dbx__stage-assembly" @pointerdown.stop>
+                        <label for="dbx-assembly">{{ $t("dronobox:assemblyLabel") }}</label>
+                        <span>{{ $t("dronobox:assemblyClosed") }}</span>
+                        <input id="dbx-assembly" v-model.number="assembly" type="range" min="0" max="1" step="0.01" />
+                        <span>{{ $t("dronobox:assemblyOpen") }}</span>
+                    </div>
                     <p v-if="axisDemo && store.step === 'gyro'" class="dbx__stage-caption">
                         {{ $t("dronobox:axisReference") }}
                     </p>
-                    <div v-if="store.step === 'gyro' && game.state === 'playing'" class="dbx__stage-game" role="status">
-                        <span>{{ game.index + 1 }} / {{ GAME_POSES.length }}</span>
-                        <strong>{{ game.matched ? $t("dronobox:gameHold") : $t("dronobox:gameMove") }}</strong>
-                        <i :style="{ '--fill': game.hold }"></i>
-                    </div>
+                    <VirtualDroneDock v-if="isVirtual && showDock" :step="store.step" />
                     <dl v-if="showHud" class="dbx__hud">
                         <div class="is-roll">
                             <dt>{{ $t("dronobox:axisRoll") }}</dt>
-                            <dd>{{ attitude.roll.toFixed(0) }}°</dd>
+                            <dd>{{ wholeDegrees(shownAttitude.roll) }}°</dd>
                         </div>
                         <div class="is-pitch">
                             <dt>{{ $t("dronobox:axisPitch") }}</dt>
-                            <dd>{{ attitude.pitch.toFixed(0) }}°</dd>
+                            <dd>{{ wholeDegrees(shownAttitude.pitch) }}°</dd>
                         </div>
                         <div class="is-yaw">
                             <dt>{{ $t("dronobox:axisYaw") }}</dt>
-                            <dd>{{ attitude.heading.toFixed(0) }}°</dd>
+                            <dd>{{ wholeDegrees(attitude.heading) }}°</dd>
                         </div>
                     </dl>
                 </KitStageView>
@@ -672,14 +429,22 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import BaseTab from "./BaseTab.vue";
-import MotorMap from "@/components/dronobox/MotorMap.vue";
 import KitStageView from "@/components/dronobox/KitStageView.vue";
 import EscLesson from "@/components/dronobox/EscLesson.vue";
+import AlignLesson from "@/components/dronobox/AlignLesson.vue";
 import InstructorDialog from "@/components/dronobox/InstructorDialog.vue";
+import VirtualDroneDock from "@/components/dronobox/VirtualDroneDock.vue";
+import PartsMap from "@/components/dronobox/PartsMap.vue";
+import GyroLesson from "@/components/dronobox/GyroLesson.vue";
+import DirectionPuzzle from "@/components/dronobox/DirectionPuzzle.vue";
+import SpinTest from "@/components/dronobox/SpinTest.vue";
+import { useGyroLesson, type GyroAxis } from "@/composables/dronobox/useGyroLesson";
 import { i18n } from "@/js/localization";
 import { disconnect } from "@/js/serial_backend";
 import { useDialog } from "@/composables/useDialog";
 import { useDronoBoxFc } from "@/composables/dronobox/useDronoBoxFc";
+import { useVirtualDroneStore } from "@/stores/dronoboxVirtual";
+import DeviceHandler from "@/js/device_handler";
 import { DRONOBOX_STEPS, useDronoBoxStore, type DronoBoxStep } from "@/stores/dronobox";
 import { DRONOBOX_KIT, type SpinDirection } from "@/dronobox/kit";
 import {
@@ -691,6 +456,7 @@ import {
     type AxisDemo,
 } from "@/dronobox/stage/KitStage";
 import { sandboxOutcome } from "@/dronobox/sandbox";
+import { alignmentName, previewTilt, type AlignTurn } from "@/dronobox/alignment";
 
 const store = useDronoBoxStore();
 const dialog = useDialog();
@@ -712,10 +478,11 @@ function turnAxis(delta: number): void {
     axisDemo.value = { ...axisDemo.value, angle: Math.max(-45, Math.min(45, axisDemo.value.angle + delta)) };
 }
 watch(axisDemo, (demo) => {
-    if (demo) stopGame();
+    if (demo) gyro.stopGame();
 });
 
 const {
+    isVirtual,
     loaded,
     load,
     attitude,
@@ -730,6 +497,7 @@ const {
     motorsTestingEnabled,
     motorStateReady,
     spinningMotor,
+    spinLevel,
     spinMotor,
     stopMotors,
     baselineAvailable,
@@ -739,8 +507,18 @@ const {
 const loadFailed = ref(false);
 let mounted = false;
 
+// A run with the virtual drone keeps its own progress, so trying it never ticks off steps on a
+// real kit (or the other way round).
+store.selectProgress(isVirtual.value ? "virtual" : "real");
+const virtualDrone = useVirtualDroneStore();
+
 function capitalize(value: string): string {
     return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/** Rounded for display, without the "-0" a reading just under zero would show. */
+function wholeDegrees(value: number): string {
+    return String(Math.round(value) || 0);
 }
 
 function stepKey(step: DronoBoxStep): string {
@@ -780,41 +558,24 @@ function confirmPart(part: KitPart): void {
     pickedPart.value = next ?? null;
 }
 
+/** Previous or next part in checklist order, wrapping round. */
+function stepPart(delta: number): void {
+    const from = pickedPart.value ? KIT_PARTS.indexOf(pickedPart.value) : -1;
+    pickPart(KIT_PARTS[(from + delta + KIT_PARTS.length) % KIT_PARTS.length]);
+}
+
 /** The checklist opens on the first part still to check. */
 function openFirstUnchecked(): void {
     pickedPart.value = KIT_PARTS.find((part) => !isChecked(part)) ?? null;
 }
 
-// --- 2. gyro: one tile per axis, lit while the drone turns about it ------------------------------
+// --- 2. gyro: how fast the drone turns about each axis, then the tilt game ----------------------
 
-const GYRO_TARGET = 25;
-const YAW_TARGET = 45;
-const AXIS_KEYS = ["roll", "pitch", "yaw"] as const;
-type AxisKey = (typeof AXIS_KEYS)[number];
-const peaks = reactive({ roll: 0, pitch: 0, yaw: 0 });
-/** Turn rate about each axis in degrees per second, smoothed. */
-const axisRates = reactive({ roll: 0, pitch: 0, yaw: 0 });
-let yawStart: number | null = null;
-let lastGyroSample: { roll: number; pitch: number; heading: number; at: number } | null = null;
+const gyro = useGyroLesson();
 let demoStart: { roll: number; pitch: number } | null = null;
-const gyroDone = computed(() => Math.max(peaks.roll, peaks.pitch) >= GYRO_TARGET);
-const axes = computed(() =>
-    AXIS_KEYS.map((key) => {
-        const target = key === "yaw" ? YAW_TARGET : GYRO_TARGET;
-        const live = key === "yaw" ? attitude.value.heading : attitude.value[key];
-        return {
-            key,
-            label: capitalize(key),
-            value: (axisDemo.value?.axis === key ? axisDemo.value.angle : live).toFixed(0),
-            peak: Math.min(100, (peaks[key] / target) * 100),
-            done: peaks[key] >= target,
-            moving: axisRates[key] > 12,
-        };
-    }),
-);
 
 /** Show one axis on the model: it rocks once each way, then stays tilted for dragging. */
-function showAxis(axis: AxisKey): void {
+function showAxis(axis: GyroAxis): void {
     cancelAnimationFrame(demoTween);
     if (axisDemo.value?.axis === axis) {
         axisDemo.value = null;
@@ -840,15 +601,7 @@ function showAxis(axis: AxisKey): void {
 }
 
 function sampleGyro(value: { roll: number; pitch: number; heading: number }, now: number): void {
-    if (lastGyroSample) {
-        const dt = Math.max(0.02, (now - lastGyroSample.at) / 1000);
-        const k = 0.35;
-        const turned = Math.abs(((value.heading - lastGyroSample.heading + 540) % 360) - 180);
-        axisRates.roll += (Math.abs(value.roll - lastGyroSample.roll) / dt - axisRates.roll) * k;
-        axisRates.pitch += (Math.abs(value.pitch - lastGyroSample.pitch) / dt - axisRates.pitch) * k;
-        axisRates.yaw += (turned / dt - axisRates.yaw) * k;
-    }
-    lastGyroSample = { ...value, at: now };
+    gyro.sample(value, now);
     // Picking the drone up again leaves the demo and goes back to the real thing.
     if (
         axisDemo.value &&
@@ -858,100 +611,23 @@ function sampleGyro(value: { roll: number; pitch: number; heading: number }, now
         cancelAnimationFrame(demoTween);
         axisDemo.value = null;
     }
-    updateGame(value.roll, value.pitch);
-    peaks.roll = Math.max(peaks.roll, Math.abs(value.roll));
-    peaks.pitch = Math.max(peaks.pitch, Math.abs(value.pitch));
-    yawStart ??= value.heading;
-    peaks.yaw = Math.max(peaks.yaw, Math.abs(((value.heading - yawStart + 540) % 360) - 180));
 }
 
-// --- 2b. gyro game: copy the ghost's pose and hold it -----------------------------------------
-
-// Poses in Betaflight's attitude convention, the same mapping the live drone uses, so the ghost
-// and the drone always agree even where the sign of "left" or "nose down" is not obvious.
-const GAME_POSES = [
-    { roll: 25, pitch: 0, axis: "Roll" },
-    { roll: 0, pitch: -20, axis: "Pitch" },
-    { roll: -25, pitch: 0, axis: "Roll" },
-    { roll: 0, pitch: 20, axis: "Pitch" },
-    { roll: 18, pitch: 16, axis: "Both" },
-] as const;
-const GAME_TOLERANCE = 5;
-const GAME_HOLD_MS = 700;
-
-const game = reactive({
-    state: "idle" as "idle" | "playing" | "done",
-    index: 0,
-    matched: false,
-    hold: 0,
-    seconds: 0,
-});
-let gameStarted = 0;
-let matchedSince: number | null = null;
-const gamePose = computed(() => GAME_POSES[Math.min(game.index, GAME_POSES.length - 1)]);
-
-function startGame(): void {
-    Object.assign(game, { state: "playing", index: 0, matched: false, hold: 0, seconds: 0 });
-    gameStarted = performance.now();
-    matchedSince = null;
-}
-
-function stopGame(): void {
-    Object.assign(game, { state: "idle", matched: false, hold: 0 });
-}
-
-function updateGame(roll: number, pitch: number): void {
-    if (game.state !== "playing") {
-        return;
-    }
-    const now = performance.now();
-    const pose = gamePose.value;
-    game.matched = Math.abs(roll - pose.roll) < GAME_TOLERANCE && Math.abs(pitch - pose.pitch) < GAME_TOLERANCE;
-    if (!game.matched) {
-        matchedSince = null;
-        game.hold = 0;
-        return;
-    }
-    matchedSince ??= now;
-    game.hold = Math.min(1, (now - matchedSince) / GAME_HOLD_MS);
-    if (game.hold >= 1) {
-        matchedSince = null;
-        game.hold = 0;
-        game.matched = false;
-        if (game.index + 1 >= GAME_POSES.length) {
-            game.state = "done";
-            game.seconds = (now - gameStarted) / 1000;
-        } else {
-            game.index += 1;
-        }
-    }
-}
-
-// --- 3. alignment: tip the nose down, see which way the model tips ------------------------------
+// --- 3. alignment: try a board direction on the model, then save the one that works -------------
 
 const alignmentError = ref("");
-const alignTurn = ref(1);
-const alignmentLabel = computed(() => {
-    if (alignment.value === null) {
-        return "?";
-    }
-    return alignment.value === "DEFAULT"
-        ? i18n.getMessage("dronobox:alignDefault")
-        : alignment.value.replace(/^CW(\d+)/, "CW $1°").replace("FLIP", " flip");
-});
-const noseVerdict = computed(() => {
-    const roll = Math.abs(attitude.value.roll);
-    const pitch = Math.abs(attitude.value.pitch);
-    if (Math.max(roll, pitch) < 12) {
-        return "waiting";
-    }
-    return pitch >= roll ? "forward" : "sideways";
-});
-
-function replayAlign(): void {
-    alignTurn.value = 0;
-    setTimeout(() => (alignTurn.value = 1), 700);
-}
+/** The board direction being tried, degrees clockwise; AlignLesson starts it at the board's own. */
+const alignChoice = ref<AlignTurn>(0);
+// While a direction is being tried, the model and the readout show what Betaflight would report
+// with it, worked out from the live reading; nothing is sent to the board until it is saved.
+const shownAttitude = computed(() =>
+    store.step === "align"
+        ? {
+              ...previewTilt(attitude.value, alignment.value, alignmentName(alignChoice.value)),
+              heading: attitude.value.heading,
+          }
+        : attitude.value,
+);
 
 async function onApplyAlignment(): Promise<void> {
     alignmentError.value = "";
@@ -1129,11 +805,6 @@ const sandboxFlying = ref(false);
 const sandboxLanded = ref(false);
 const sandboxStableFlown = ref(store.isCompleted("motors"));
 const sandboxOutcomeNow = computed(() => sandboxOutcome(sandboxDirs));
-const sandboxNet = computed(() =>
-    DRONOBOX_KIT.motors.reduce((sum, m) => sum + (sandboxDirs[m.number] === "cw" ? 1 : -1), 0),
-);
-// Propellers turning clockwise twist the frame counter-clockwise, and the other way round.
-const sandboxTwist = computed(() => (sandboxNet.value === 0 ? "balanced" : sandboxNet.value > 0 ? "ccw" : "cw"));
 const sandboxHint = computed(() => {
     const outcome = sandboxOutcomeNow.value;
     if (outcome === "stable") return null;
@@ -1181,11 +852,6 @@ watch(propsOff, (off) => {
 // --- 7. real motor test ---------------------------------------------------------------------
 
 const selectedMotor = ref<number | null>(null);
-const spunMotors = ref(new Set<number>());
-const selectedKitMotor = computed(() => DRONOBOX_KIT.motors.find((motor) => motor.number === selectedMotor.value));
-const currentCheck = computed(() => (selectedMotor.value === null ? null : store.motors[selectedMotor.value]));
-const motorsCorrect = computed(() => Object.values(store.motors).filter((check) => check.correct).length);
-const allMotorsCorrect = computed(() => motorsCorrect.value === DRONOBOX_KIT.motors.length);
 
 function selectMotor(number: number): void {
     stopMotors();
@@ -1211,16 +877,11 @@ watch(
     },
 );
 
-function onHoldStart(): void {
-    if (selectedMotor.value === null) {
-        return;
-    }
-    spinMotor(selectedMotor.value);
-    spunMotors.value = new Set([...spunMotors.value, selectedMotor.value]);
-}
-
-function onHoldEnd(): void {
-    if (spinningMotor.value !== null) {
+/** The spin slider: a share of the kit's test throttle while held, 0 when let go. */
+function onSpinLevel(number: number, level: number): void {
+    if (level > 0) {
+        spinMotor(number, level);
+    } else if (spinningMotor.value !== null) {
         stopMotors();
     }
 }
@@ -1229,16 +890,6 @@ function answer(direction: SpinDirection): void {
     if (selectedMotor.value !== null) {
         store.recordMotor(selectedMotor.value, direction);
     }
-}
-
-function retryMotor(): void {
-    if (selectedMotor.value === null) {
-        return;
-    }
-    store.resetMotor(selectedMotor.value);
-    const remaining = new Set(spunMotors.value);
-    remaining.delete(selectedMotor.value);
-    spunMotors.value = remaining;
 }
 
 function finishMotors(): void {
@@ -1268,13 +919,10 @@ watch(
             sandboxFlying.value = false;
         }
         if (previous === "gyro") {
-            stopGame();
+            gyro.stopGame();
         }
         if (step === "meet") {
             openFirstUnchecked();
-        }
-        if (step === "align") {
-            replayAlign();
         }
         if (step === "level" || step === "align") {
             resetStillness();
@@ -1324,8 +972,13 @@ const stageHighlight = computed<KitPart | null>(() => {
     return null;
 });
 
+// The virtual drone's controls only where a lesson reads how the drone is held.
+const showDock = computed(() => ["level", "align", "gyro", "done"].includes(store.step));
+
 // Live readouts only where the lesson is about live data.
 const showHud = computed(() => !axisDemo.value && ["align", "safety", "spin", "done"].includes(store.step));
+
+const gyroPlaying = computed(() => gyro.game.state === "playing" || gyro.game.state === "countdown");
 
 const stageInput = computed<Partial<StageInput>>(() => {
     const step = store.step;
@@ -1337,36 +990,42 @@ const stageInput = computed<Partial<StageInput>>(() => {
                 ? "axes"
                 : step === "motors" && motorPhase.value === "sandbox"
                   ? "sandbox"
-                  : step === "gyro" && game.state === "playing"
+                  : step === "gyro" && gyroPlaying.value
                     ? "gyroGame"
                     : SHOT_FOR_STEP[step],
-        ghost:
-            step === "gyro" && game.state === "playing"
-                ? { roll: gamePose.value.roll, pitch: gamePose.value.pitch }
-                : null,
-        ghostMatched: game.matched,
+        ghost: step === "gyro" && gyro.target.value ? { ...gyro.target.value } : null,
+        ghostMatched: gyro.game.matched,
         // From the gyro lesson on, the 3D drone always follows the real one.
         liveTilt: step !== "meet",
-        attitude: step !== "meet" && !axisDemo.value ? { ...attitude.value } : { roll: 0, pitch: 0, heading: 0 },
+        attitude: step !== "meet" && !axisDemo.value ? { ...shownAttitude.value } : { roll: 0, pitch: 0, heading: 0 },
         focus: step === "meet" ? pickedPart.value : null,
+        dimOthers: step === "meet",
         escDemo:
             step === "motors" && motorPhase.value === "esc"
                 ? { throttle: escThrottle.value, swapped: escSwapped.value, step: escStep.value }
                 : null,
         spinningMotor: step === "spin" ? spinningMotor.value : null,
+        spinLevel: spinLevel.value,
+        virtualMotors: isVirtual.value,
         selectedMotor: step === "spin" ? selectedMotor.value : null,
         revealedMotors: revealedMotors.value,
         propsOn: step === "spin" ? false : step === "safety" ? !propsOff.value : true,
         batteryIn: step === "safety" || step === "spin" ? batteryConnected.value : true,
         sandbox: step === "motors" ? { dirs: { ...sandboxDirs }, flying: sandboxFlying.value } : null,
-        alignTurn: alignTurn.value,
+        alignSetting: alignChoice.value,
     };
 });
 
 // --- 9. done --------------------------------------------------------------------------------
 
 function onDisconnect(): void {
+    const wasVirtual = isVirtual.value;
     disconnect();
+    // Otherwise the welcome page's Connect button would offer the virtual drone again.
+    if (wasVirtual) {
+        DeviceHandler.devicePicker.selectedDevice = "noselection";
+        store.selectProgress("real");
+    }
 }
 
 // --- instructor -----------------------------------------------------------------------------
@@ -1376,8 +1035,7 @@ const baselineMessage = ref("");
 
 function onResetProgress(): void {
     store.resetProgress();
-    Object.assign(peaks, { roll: 0, pitch: 0, yaw: 0 });
-    yawStart = null;
+    gyro.resetRates();
     levelDone.value = false;
     levelAutoTried.value = false;
     escTried.speed = false;
@@ -1385,9 +1043,12 @@ function onResetProgress(): void {
     propsOff.value = false;
     watcherPresent.value = false;
     batteryConnected.value = false;
-    spunMotors.value = new Set();
     selectedMotor.value = null;
     sandboxStableFlown.value = false;
+    if (isVirtual.value) {
+        virtualDrone.reset();
+        virtualDrone.attach();
+    }
     openFirstUnchecked();
 }
 
@@ -1418,9 +1079,6 @@ defineExpose({ cleanup });
 
 onMounted(async () => {
     mounted = true;
-    if (store.step === "align") {
-        replayAlign();
-    }
     if (store.step === "meet") {
         openFirstUnchecked();
     }
@@ -1483,6 +1141,17 @@ onBeforeUnmount(() => {
             font-family: var(--dronobox-font-mono);
             font-size: 0.7rem;
             color: var(--dronobox-ink-faint);
+        }
+    }
+    &__brand &__virtual {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        color: var(--dronobox-accent);
+
+        .iconify {
+            width: 0.8rem;
+            height: 0.8rem;
         }
     }
     &__where {
@@ -1702,120 +1371,134 @@ onBeforeUnmount(() => {
         font-size: 0.9rem;
     }
 
-    // meet
-    &__parts {
+    // meet: the map picks a part, the card under it explains it
+    &__partcard {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 1.5rem;
-        margin: 0;
-        padding: 0;
-        list-style: none;
+        gap: 0.75rem;
+        padding: 0.9rem 1.1rem 1rem;
+        border-radius: 1rem;
+        background: var(--dronobox-panel);
+        box-shadow: inset 0 0 0 1px var(--dronobox-line);
     }
-    &__part {
-        position: relative;
+    &__partcard-head {
         display: flex;
         align-items: center;
-        gap: 0.6rem;
-        min-height: 2.9rem;
-        padding: 0.6rem 0;
-        border: 0;
-        border-bottom: 1px solid var(--dronobox-line);
-        background: transparent;
-        color: var(--dronobox-ink-soft);
-        font-size: 1rem;
-        font-weight: 540;
-        text-align: left;
-        cursor: pointer;
-        transition: color 0.25s var(--dronobox-ease-soft);
-        width: 100%;
+        gap: 0.1rem;
+        margin: -0.3rem -0.4rem -0.4rem 0;
 
-        &:focus-visible {
-            color: var(--dronobox-ink);
-        }
-        @media (hover: hover) and (pointer: fine) {
-            &:hover {
-                color: var(--dronobox-ink);
-            }
-        }
-        &.is-active {
-            color: var(--dronobox-ink);
-
-            .dbx__part-box {
-                box-shadow: inset 0 0 0 1.5px var(--dronobox-ink);
-            }
-        }
-        &.is-checked .dbx__part-box {
-            background: var(--dronobox-ok);
-            box-shadow: none;
-            color: var(--dronobox-on-accent);
-            transform: scale(1);
+        span {
+            margin-right: auto;
+            font-family: var(--dronobox-font-mono);
+            font-size: 0.72rem;
+            color: var(--dronobox-ink-faint);
         }
     }
-    &__part-box {
-        flex: none;
+    &__partcard-body {
         display: grid;
-        place-items: center;
-        width: 1.25rem;
-        height: 1.25rem;
-        border-radius: 0.4rem;
-        box-shadow: inset 0 0 0 1.5px var(--dronobox-line-strong);
-        transition:
-            background-color 0.25s var(--dronobox-ease-soft),
-            box-shadow 0.25s var(--dronobox-ease-soft),
-            transform 0.4s var(--dronobox-ease-out);
+        gap: 0.65rem;
+
+        h2 {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            margin: 0;
+            font-size: 1.45rem;
+            font-weight: 640;
+            font-stretch: 106%;
+            letter-spacing: -0.015em;
+            line-height: 1.1;
+            color: var(--dronobox-ink);
+        }
+    }
+    &__partcard-done {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.8rem;
+        font-weight: 560;
+        letter-spacing: 0;
+        color: var(--dronobox-ok);
 
         .iconify {
-            width: 0.9rem;
-            height: 0.9rem;
+            width: 0.95rem;
+            height: 0.95rem;
         }
     }
-    &__relevel {
+    &__partcard-what {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.55;
+        color: var(--dronobox-ink);
+    }
+    &__partcard-links {
+        margin: 0;
+        padding-left: 0.8rem;
+        border-left: 2px solid var(--dronobox-line-strong);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--dronobox-ink-soft);
+    }
+    &__partcard-check {
         display: grid;
-        grid-template-columns: 1fr;
-        gap: 0.2rem;
-        margin-top: 0.6rem;
-        padding: 0.7rem 0.85rem 0.8rem;
-        border-radius: 0.75rem;
-        background: var(--dronobox-bg-2);
-        box-shadow: inset 0 0 0 1px var(--dronobox-line);
+        gap: 0.3rem;
+        padding-top: 0.65rem;
+        border-top: 1px solid var(--dronobox-line);
 
-        i {
-            order: 3;
-            height: 3px;
-            margin-top: 0.4rem;
-            border-radius: 999px;
-            background: linear-gradient(var(--dronobox-accent), var(--dronobox-accent)) 0 0 /
-                calc(var(--fill, 0) * 100%) 100% no-repeat var(--dronobox-line-strong);
+        h3 {
+            margin: 0;
+            font-family: var(--dronobox-font-mono);
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--dronobox-accent);
         }
-        strong {
-            font-size: 0.92rem;
+        p {
+            margin: 0;
+            line-height: 1.5;
+            color: var(--dronobox-ink);
+        }
+    }
+    &__partcard-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.9rem;
+
+        small {
+            flex: 1 1 12rem;
+            font-size: 0.78rem;
+            line-height: 1.4;
+            color: var(--dronobox-ink-faint);
+        }
+    }
+    &__stage-assembly {
+        position: absolute;
+        left: 1.5rem;
+        bottom: 1.5rem;
+        display: grid;
+        grid-template-columns: auto minmax(7rem, 12rem) auto;
+        align-items: center;
+        gap: 0.35rem 0.6rem;
+        padding: 0.65rem 0.85rem;
+        border-radius: 0.9rem;
+        background: var(--dronobox-chip);
+        box-shadow: inset 0 0 0 1px var(--dronobox-line);
+        backdrop-filter: blur(10px);
+
+        label {
+            grid-column: 1 / -1;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--dronobox-ink);
         }
         span {
-            font-size: 0.88rem;
-            color: var(--dronobox-ink-soft);
-        }
-    }
-
-    &__assembly {
-        display: grid;
-        gap: 0.5rem;
-        padding-block: 0.5rem 1rem;
-        border-bottom: 1px solid var(--dronobox-line);
-        label {
-            font-size: 0.9rem;
-            font-weight: 600;
+            font-family: var(--dronobox-font-mono);
+            font-size: 0.68rem;
+            color: var(--dronobox-ink-faint);
         }
         input {
             width: 100%;
-            min-height: 1.5rem;
             accent-color: var(--dronobox-accent);
             cursor: ew-resize;
-        }
-        div {
-            display: flex;
-            justify-content: space-between;
-            color: var(--dronobox-ink-soft);
-            font-size: 0.75rem;
         }
     }
     &__stage-caption {
@@ -1826,244 +1509,6 @@ onBeforeUnmount(() => {
         text-align: center;
         font-size: 0.85rem;
         pointer-events: none;
-    }
-
-    // gyro: one tile per axis, lit while the drone turns about it
-    &__axes {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.5rem;
-    }
-    &__axis {
-        --axis: var(--dronobox-accent);
-        --fill: 0;
-        position: relative;
-        display: grid;
-        gap: 0.15rem;
-        align-content: start;
-        min-height: 7.25rem;
-        padding: 0.8rem 0.85rem 1.1rem;
-        border: 0;
-        border-radius: 0.9rem;
-        background: transparent;
-        box-shadow: inset 0 0 0 1px var(--dronobox-line);
-        color: var(--dronobox-ink);
-        text-align: left;
-        cursor: pointer;
-        overflow: hidden;
-        transition:
-            box-shadow 0.3s var(--dronobox-ease-soft),
-            background-color 0.3s var(--dronobox-ease-soft),
-            transform 0.4s var(--dronobox-ease-out);
-
-        &.is-roll {
-            --axis: var(--dronobox-roll);
-        }
-        &.is-pitch {
-            --axis: var(--dronobox-pitch);
-        }
-        &.is-yaw {
-            --axis: var(--dronobox-yaw);
-        }
-        &:active {
-            transform: scale(0.97);
-            transition-duration: 0.08s;
-        }
-        &.is-moving,
-        &.is-demo {
-            box-shadow: inset 0 0 0 1px var(--axis);
-            background: color-mix(in srgb, var(--axis) 9%, transparent);
-        }
-        @media (hover: hover) and (pointer: fine) {
-            &:hover {
-                box-shadow: inset 0 0 0 1px var(--dronobox-line-strong);
-            }
-            &.is-moving:hover,
-            &.is-demo:hover {
-                box-shadow: inset 0 0 0 1px var(--axis);
-            }
-        }
-        strong {
-            font-size: 1.65rem;
-            font-weight: 500;
-            line-height: 1.1;
-            color: var(--axis);
-        }
-    }
-    &__axis-name {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-weight: 600;
-
-        .iconify {
-            color: var(--axis);
-        }
-    }
-    &__axis-move {
-        font-size: 0.78rem;
-        line-height: 1.3;
-        color: var(--dronobox-ink-faint);
-    }
-    &__axis-meter {
-        position: absolute;
-        inset: auto 0 0;
-        height: 3px;
-        background: var(--axis);
-        transform: scaleX(var(--fill));
-        transform-origin: left;
-        transition: transform 0.3s var(--dronobox-ease-out);
-    }
-
-    &__game {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1rem 0;
-        border-block: 1px solid var(--dronobox-line);
-
-        h2 {
-            margin: 0 0 0.2rem;
-            font-size: 1rem;
-        }
-        p {
-            margin: 0;
-            color: var(--dronobox-ink-soft);
-            line-height: 1.45;
-        }
-    }
-    &__game-score {
-        font-family: var(--dronobox-font-mono);
-        color: var(--dronobox-ok) !important;
-    }
-    &__stage-game {
-        --fill: 0;
-        position: absolute;
-        top: 1.25rem;
-        left: 50%;
-        display: grid;
-        justify-items: center;
-        gap: 0.3rem;
-        min-width: 14rem;
-        padding: 0.7rem 1.1rem 0.9rem;
-        border-radius: 1rem;
-        background: var(--dronobox-chip);
-        box-shadow: inset 0 0 0 1px var(--dronobox-line-strong);
-        transform: translateX(-50%);
-        pointer-events: none;
-
-        span {
-            font-family: var(--dronobox-font-mono);
-            font-size: 0.72rem;
-            color: var(--dronobox-ink-faint);
-        }
-        strong {
-            font-weight: 600;
-        }
-        i {
-            width: 100%;
-            height: 3px;
-            border-radius: 999px;
-            background: linear-gradient(
-                to right,
-                var(--dronobox-ok) calc(var(--fill) * 100%),
-                var(--dronobox-line-strong) 0
-            );
-        }
-    }
-
-    // align: three steps, each with a live verdict
-    &__flow {
-        display: grid;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-
-        > li {
-            display: grid;
-            grid-template-columns: 2rem minmax(0, 1fr);
-            gap: 0.75rem;
-            padding: 1rem 0;
-            border-top: 1px solid var(--dronobox-line);
-            transition: opacity 0.3s var(--dronobox-ease-soft);
-
-            > div {
-                display: grid;
-                gap: 0.55rem;
-                justify-items: start;
-            }
-            strong {
-                font-weight: 600;
-                line-height: 1.4;
-            }
-            &.is-todo {
-                opacity: 0.45;
-            }
-            &.is-done strong {
-                color: var(--dronobox-ink-soft);
-            }
-        }
-        > li:last-child {
-            border-bottom: 1px solid var(--dronobox-line);
-        }
-    }
-    &__flow-n {
-        display: grid;
-        place-items: center;
-        width: 1.75rem;
-        height: 1.75rem;
-        border-radius: 999px;
-        box-shadow: inset 0 0 0 1px var(--dronobox-line-strong);
-        font-family: var(--dronobox-font-mono);
-        font-size: 0.78rem;
-        color: var(--dronobox-ink-soft);
-
-        .is-active > & {
-            box-shadow: inset 0 0 0 1px var(--dronobox-ink);
-            color: var(--dronobox-ink);
-        }
-        .is-done > & {
-            box-shadow: none;
-            background: var(--dronobox-ok);
-            color: var(--dronobox-on-accent);
-        }
-    }
-    &__verdict {
-        margin: 0;
-        padding-left: 0.85rem;
-        border-left: 2px solid var(--dronobox-line-strong);
-        color: var(--dronobox-ink-soft);
-        line-height: 1.45;
-        transition:
-            color 0.25s var(--dronobox-ease-soft),
-            border-color 0.25s var(--dronobox-ease-soft);
-
-        &.is-sideways {
-            border-color: var(--dronobox-warn);
-            color: var(--dronobox-ink);
-        }
-        &.is-forward {
-            border-color: var(--dronobox-ok);
-            color: var(--dronobox-ink);
-        }
-    }
-    &__setting {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem;
-        margin: 0;
-        font-size: 0.85rem;
-        color: var(--dronobox-ink-faint);
-
-        code {
-            padding: 0.15rem 0.5rem;
-            border-radius: 0.4rem;
-            background: var(--dronobox-panel-raised);
-            color: var(--dronobox-ink);
-            font-size: 0.82rem;
-        }
     }
 
     // level: a bubble level
@@ -2170,158 +1615,6 @@ onBeforeUnmount(() => {
         }
     }
 
-    // motor direction puzzle
-    &__puzzle {
-        display: grid;
-        grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
-        align-items: center;
-        gap: 1.25rem;
-    }
-    &__twist {
-        --twist: 0;
-        display: grid;
-        gap: 0.5rem;
-
-        span {
-            font-size: 0.8rem;
-            color: var(--dronobox-ink-faint);
-        }
-        strong {
-            font-weight: 600;
-        }
-    }
-    &__twist-track {
-        position: relative;
-        height: 0.5rem;
-        border-radius: 999px;
-        background: linear-gradient(
-            to right,
-            var(--dronobox-warn),
-            var(--dronobox-line-strong) 35%,
-            var(--dronobox-ok) 50%,
-            var(--dronobox-line-strong) 65%,
-            var(--dronobox-warn)
-        );
-
-        i {
-            position: absolute;
-            top: 50%;
-            left: calc(50% - var(--twist) * 46%);
-            width: 1rem;
-            height: 1rem;
-            border-radius: 999px;
-            background: var(--dronobox-ink);
-            box-shadow: 0 0 0 3px var(--dronobox-bg-0);
-            transform: translate(-50%, -50%);
-            transition: left 0.5s var(--dronobox-ease-out);
-        }
-    }
-
-    // spin test
-    &__arm {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 0.9rem;
-        padding: 0.9rem 1rem;
-        border-radius: 1rem;
-        box-shadow: inset 0 0 0 1px var(--dronobox-line-strong);
-        transition:
-            box-shadow 0.3s var(--dronobox-ease-soft),
-            background-color 0.3s var(--dronobox-ease-soft);
-
-        > .iconify {
-            width: 1.35rem;
-            height: 1.35rem;
-            color: var(--dronobox-ink-soft);
-        }
-        div {
-            display: grid;
-            gap: 0.1rem;
-        }
-        strong {
-            font-weight: 600;
-        }
-        span {
-            font-size: 0.82rem;
-            color: var(--dronobox-ink-faint);
-        }
-        &.is-on {
-            background: color-mix(in srgb, var(--dronobox-warn) 10%, transparent);
-            box-shadow: inset 0 0 0 1px var(--dronobox-warn);
-
-            > .iconify {
-                color: var(--dronobox-warn);
-            }
-        }
-        button[role="switch"] {
-            background: var(--dronobox-line-strong);
-            box-shadow: inset 0 0 0 1px var(--dronobox-ink-faint);
-        }
-        button[role="switch"][data-state="checked"] {
-            background: var(--dronobox-warn);
-            box-shadow: none;
-        }
-        button[role="switch"] [data-slot="thumb"] {
-            background: var(--dronobox-ink);
-        }
-        button[role="switch"][data-state="checked"] [data-slot="thumb"] {
-            background: var(--dronobox-on-accent);
-        }
-    }
-    &__spin-which {
-        display: flex;
-        align-items: baseline;
-        gap: 0.6rem;
-        margin: 0;
-        color: var(--dronobox-ink-soft);
-
-        strong {
-            font-family: var(--dronobox-font-mono);
-            font-size: 1.4rem;
-            font-weight: 500;
-            color: var(--dronobox-ink);
-        }
-    }
-    &__answers {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.5rem;
-
-        button {
-            display: grid;
-            justify-items: center;
-            gap: 0.4rem;
-            padding: 0.9rem 0.5rem;
-            border: 0;
-            border-radius: 1rem;
-            background: transparent;
-            box-shadow: inset 0 0 0 1px var(--dronobox-line-strong);
-            color: var(--dronobox-ink);
-            font: inherit;
-            font-weight: 560;
-            cursor: pointer;
-            transition:
-                box-shadow 0.25s var(--dronobox-ease-soft),
-                transform 0.4s var(--dronobox-ease-out);
-
-            .iconify {
-                width: 1.75rem;
-                height: 1.75rem;
-                color: var(--dronobox-accent);
-            }
-            &:active {
-                transform: scale(0.97);
-                transition-duration: 0.08s;
-            }
-            @media (hover: hover) and (pointer: fine) {
-                &:hover {
-                    box-shadow: inset 0 0 0 1px var(--dronobox-ink);
-                }
-            }
-        }
-    }
-
     // safety
     &__checks {
         display: grid;
@@ -2333,35 +1626,6 @@ onBeforeUnmount(() => {
         > :first-child {
             border-top: 1px solid var(--dronobox-line);
         }
-    }
-
-    // spin
-    &__spin {
-        display: grid;
-        grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
-        gap: 1rem;
-        align-items: start;
-    }
-    &__spin-panel {
-        display: grid;
-        gap: 0.8rem;
-    }
-    &__hold {
-        touch-action: none;
-        user-select: none;
-    }
-    &__question {
-        display: grid;
-        gap: 0.5rem;
-
-        p {
-            margin: 0;
-        }
-    }
-    &__result {
-        display: grid;
-        gap: 0.4rem;
-        justify-items: start;
     }
 
     // done
@@ -2471,14 +1735,6 @@ onBeforeUnmount(() => {
         &__lesson {
             padding: 1.25rem 1rem 2rem;
             overflow: visible;
-        }
-        &__spin,
-        &__puzzle {
-            grid-template-columns: 1fr;
-        }
-        &__axis {
-            min-height: 6.5rem;
-            padding-inline: 0.65rem;
         }
         &__level {
             grid-template-columns: 7rem minmax(0, 1fr);

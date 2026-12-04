@@ -52,6 +52,8 @@ export const KIT_COLOURS = {
     jst: 0xf2efe6,
     receiver: 0x9cc4ff,
     accent: 0x5aaef5,
+    /** The parts lesson's picked part: warm, so it stands out from the blue frame and blue UI. */
+    pick: 0xffb238,
     ccw: 0xf29f67,
     gyro: 0x5cf2c3,
     axisRoll: 0xff6b6f,
@@ -372,7 +374,8 @@ export function createEsc(shrinkMaterial: THREE.Material): THREE.Group {
 }
 
 /** The three phase wires between an ESC and its motor. Real ones are black; tinted here so "swap any two" is visible. */
-export const PHASE_COLOURS = [0xc94a4a, 0xd9a92e, 0x8a939d] as const;
+// Same as the ESC drawing's wire colours (A violet, B yellow, C grey); red is kept for the N pole.
+export const PHASE_COLOURS = [0x8f6fe0, 0xd9a92e, 0x8a939d] as const;
 
 export function createWire(colour: number): THREE.Mesh {
     return new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1, 8), surface(colour, 0.5));

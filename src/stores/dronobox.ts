@@ -43,7 +43,8 @@ interface SavedProgress {
 
 // sessionStorage, not localStorage: progress has to survive the reboot after "Save" (the app
 // reconnects and remounts the tab) but not carry over to the next group on the same laptop.
-const PROGRESS_KEY = "dronoboxProgress";
+const PROGRESS_KEYS = { real: "dronoboxProgress", virtual: "dronoboxProgress:virtual" } as const;
+export type ProgressMode = keyof typeof PROGRESS_KEYS;
 const INSTRUCTOR_KEY = "dronoboxInstructor";
 
 function readSession<T>(key: string): T | null {
@@ -70,7 +71,9 @@ function emptyMotorChecks(): Record<number, MotorCheck> {
 }
 
 export const useDronoBoxStore = defineStore("dronobox", () => {
-    const saved = readSession<SavedProgress>(PROGRESS_KEY);
+    const saved = readSession<SavedProgress>(PROGRESS_KEYS.real);
+    /** Whose progress this is: the real kit's, or a run with the virtual drone. */
+    const progressMode = ref<ProgressMode>("real");
 
     const instructorUnlocked = ref(readSession<boolean>(INSTRUCTOR_KEY) === true);
     const step = ref<DronoBoxStep>(saved && DRONOBOX_STEPS.includes(saved.step) ? saved.step : "meet");
@@ -142,6 +145,20 @@ export const useDronoBoxStore = defineStore("dronobox", () => {
         Object.assign(motors, emptyMotorChecks());
     }
 
+    /** Switch to the real kit's or the virtual drone's progress, each kept on its own. */
+    function selectProgress(mode: ProgressMode): void {
+        if (mode === progressMode.value) {
+            return;
+        }
+        progressMode.value = mode;
+        const other = readSession<SavedProgress>(PROGRESS_KEYS[mode]);
+        step.value = other && DRONOBOX_STEPS.includes(other.step) ? other.step : "meet";
+        completed.value = (other?.completed ?? []).filter((done) => DRONOBOX_STEPS.includes(done));
+        Object.assign(motors, emptyMotorChecks(), other?.motors);
+        checkedParts.value = other?.checkedParts ?? [];
+        relevel.value = other?.relevel === true;
+    }
+
     function unlock(pin: string): boolean {
         if (pin.trim() !== DRONOBOX_KIT.instructorPin) {
             return false;
@@ -158,7 +175,7 @@ export const useDronoBoxStore = defineStore("dronobox", () => {
     watch(
         [step, completed, motors, checkedParts, relevel],
         () =>
-            writeSession(PROGRESS_KEY, {
+            writeSession(PROGRESS_KEYS[progressMode.value], {
                 step: step.value,
                 completed: completed.value,
                 motors: { ...motors },
@@ -186,6 +203,8 @@ export const useDronoBoxStore = defineStore("dronobox", () => {
         recordMotor,
         resetMotor,
         resetProgress,
+        progressMode,
+        selectProgress,
         unlock,
         lock,
     };

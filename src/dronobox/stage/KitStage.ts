@@ -81,12 +81,21 @@ export interface StageInput {
     liveTilt: boolean;
     /** Motor being spun by the real motor test, 1-based. */
     spinningMotor: number | null;
+    /**
+     * No real drone (virtual mode): the model is the drone, so a motor under test visibly turns
+     * its true way instead of only shivering, and the participant reads the direction off it.
+     */
+    virtualMotors: boolean;
+    /** 0..1, how hard the motor under test is driven; the model's motor turns faster with it. */
+    spinLevel: number;
     selectedMotor: number | null;
     /** Motors whose expected direction may be shown (already answered, or instructor mode). */
     revealedMotors: readonly number[];
     propsOn: boolean;
     batteryIn: boolean;
     highlight: KitPart | null;
+    /** Parts lesson: everything but the highlighted part goes dark, so the part stands out. */
+    dimOthers: boolean;
     /** Parts lesson: the part the camera moves in on. */
     focus: KitPart | null;
     /**
@@ -95,8 +104,11 @@ export interface StageInput {
      */
     escDemo: { throttle: number; swapped: boolean; step: number } | null;
     sandbox: { dirs: Record<number, SpinDirection>; flying: boolean } | null;
-    /** Alignment demo: 0 shows where Betaflight assumes the arrow points, 1 where it really points. */
-    alignTurn: number;
+    /**
+     * Direction lesson: the board direction being tried, in degrees clockwise from the nose. The
+     * yellow arrow shows where Betaflight would take the board's arrow to point.
+     */
+    alignSetting: number;
     /** Gyro game: the attitude to match (degrees, Betaflight convention), and whether it is matched. */
     ghost: { roll: number; pitch: number } | null;
     ghostMatched: boolean;
@@ -251,6 +263,42 @@ const ARM_SLOTS: { quarter: number; motor: number }[] = [
 
 const DEG = Math.PI / 180;
 /** The motor in the ESC close-up: front right, nearest the camera. */
+/** How dark the parts that are not picked get in the parts lesson (fraction of their colour removed). */
+const DIM_DEPTH = 0.86;
+/** How far a picked part's colour moves towards the pick colour. Blue on blue did not read. */
+const PICK_TINT = 0.55;
+const PICK_COLOUR = new THREE.Color(KIT_COLOURS.pick);
+
+/**
+ * Recolour a material from the colour it was built with (kept on first use): move it towards the
+ * pick colour by `towards`, then darken it to `factor`.
+ */
+function tint(material: THREE.MeshStandardMaterial, factor: number, towards = 0): void {
+    const base = (material.userData.baseColour as THREE.Color | undefined) ?? material.color.clone();
+    material.userData.baseColour = base;
+    material.color.copy(base).lerp(PICK_COLOUR, towards).multiplyScalar(factor);
+}
+
+/**
+ * Parts lesson camera for each part: how high it looks from, and whether it swings round to the
+ * part's own side of the drone (arm parts) or keeps looking from where it is (parts in the middle).
+ * `turn` swings past the arm line so the motor at the tip does not hide the ESC behind it, and
+ * `seeInside` fades the lifted lid, which otherwise sits right between the camera and the boards.
+ */
+const FOCUS_VIEWS: Record<KitPart, { elevation: number; outward: boolean; turn?: number; seeInside?: boolean }> = {
+    frame: { elevation: 30, outward: false },
+    fc: { elevation: 62, outward: false, seeInside: true },
+    pdb: { elevation: 66, outward: false, seeInside: true },
+    esc: { elevation: 40, outward: true, turn: 55 },
+    motor: { elevation: 24, outward: true },
+    prop: { elevation: 50, outward: true },
+    receiver: { elevation: 34, outward: true },
+    battery: { elevation: 2, outward: false },
+};
+/** Camera distance per millimetre of the part's bounding radius: the part fills about a third of the view. */
+const FOCUS_FILL = 7.5;
+const FOCUS_MIN_DISTANCE = 230;
+
 export const ESC_DEMO_MOTOR = 2;
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 
@@ -272,6 +320,14 @@ function angleApproach(current: number, target: number, rate: number, dt: number
         delta += Math.PI * 2;
     }
     return current + delta * (1 - Math.exp(-rate * dt));
+}
+
+/**
+ * The y rotation that points a createFlatArrow() (tip towards +z, the tail) `heading` radians
+ * clockwise from the nose, seen from above: 0 points it at the nose (-z), 90 degrees to the right.
+ */
+function flatArrowYaw(heading: number): number {
+    return Math.PI - heading;
 }
 
 /**
@@ -353,6 +409,21 @@ export class KitStage {
     private readonly scratchEsc = new THREE.Vector3();
     private readonly scratchMotor = new THREE.Vector3();
     private readonly scratchFocus = new THREE.Vector3();
+    private readonly scratchCentre = new THREE.Vector3();
+    private readonly focusBox = new THREE.Box3();
+    private readonly meshBox = new THREE.Box3();
+    /** Parts of a focus target the framing leaves out, such as the propeller riding on a motor. */
+    private readonly focusSkip = new Map<THREE.Object3D, THREE.Object3D>();
+    private readonly focusSphere = new THREE.Sphere();
+    /** Every object a part lesson pick can frame, with the label marker on it, in the same order. */
+    private readonly focusTargets = new Map<KitPart, THREE.Object3D[]>();
+    private readonly anchorChoices = new Map<KitPart, THREE.Object3D[]>();
+    private focusPart: KitPart | null = null;
+    private focusObject: THREE.Object3D | null = null;
+    private focusAzimuth = 0;
+    private lastHighlight: KitPart | null = null;
+    /** 1 right after a part is picked, fading to 0: a short glow that draws the eye to it. */
+    private pickFlash = 0;
     private readonly cameraPos = orbitPosition(SHOTS.hero, new THREE.Vector3());
     private readonly cameraTarget = new THREE.Vector3(...SHOTS.hero.target);
 
@@ -388,15 +459,18 @@ export class KitStage {
         attitude: { roll: 0, pitch: 0, heading: 0 },
         liveTilt: false,
         spinningMotor: null,
+        virtualMotors: false,
+        spinLevel: 1,
         selectedMotor: null,
         revealedMotors: [],
         propsOn: true,
         batteryIn: true,
         highlight: null,
+        dimOthers: false,
         focus: null,
         escDemo: null,
         sandbox: null,
-        alignTurn: 1,
+        alignSetting: 0,
         ghost: null,
         ghostMatched: false,
     };
@@ -430,13 +504,17 @@ export class KitStage {
     private stickYaw = 0;
     private propsShown = 1;
     private batteryShown = 1;
-    private alignShown = 1;
+    /** Where the yellow alignment arrow points now, radians clockwise from the nose. */
+    private alignAngle = 0;
     private sandboxClock = 0;
     /** ESC close-up: the switching step last seen, and where the bell is heading. */
     private escStepSeen: number | null = null;
     private escRotorTarget = 0;
     private sandboxFlying = false;
     private time = 0;
+    /** 0..1, how far the parts lesson has darkened the parts that are not picked. */
+    private dimmed = 0;
+    private unowned: THREE.MeshStandardMaterial[] | null = null;
     private frameId = 0;
     private disposed = false;
     private readonly projected = new THREE.Vector3();
@@ -504,11 +582,26 @@ export class KitStage {
         return material;
     }
 
-    private anchor(part: KitPart, parent: THREE.Object3D, x: number, y: number, z: number): void {
+    /**
+     * A label marker for a part, and the object the camera frames when the part is picked. Parts
+     * that come four times (motors, props, ESCs) register each copy; the first one holds the label
+     * until a pick moves it to the copy the camera turns to.
+     */
+    private anchor(
+        part: KitPart,
+        parent: THREE.Object3D,
+        x: number,
+        y: number,
+        z: number,
+        target: THREE.Object3D = parent,
+    ): THREE.Object3D {
         const marker = new THREE.Object3D();
         marker.position.set(x, y, z);
         parent.add(marker);
-        this.anchors.set(part, marker);
+        if (!this.anchors.has(part)) this.anchors.set(part, marker);
+        this.focusTargets.set(part, [...(this.focusTargets.get(part) ?? []), target]);
+        this.anchorChoices.set(part, [...(this.anchorChoices.get(part) ?? []), marker]);
+        return marker;
     }
 
     private buildFrame(g: KitGeometries): void {
@@ -526,6 +619,8 @@ export class KitStage {
             m.transparent = true;
         }
         this.lidMaterials = [lidWhite, latchBlack];
+        // The lid and latches are printed with the body, so they light up with the frame.
+        this.materials.get("frame")?.push(lidWhite, latchBlack);
         this.lidGroup.add(new THREE.Mesh(g.lid, lidWhite), new THREE.Mesh(g.latches, latchBlack));
         this.tiltGroup.add(this.lidGroup);
         this.parts.lid.push(this.lidGroup);
@@ -646,10 +741,14 @@ export class KitStage {
             ring.position.y = 2;
             motorHolder.add(ring);
 
+            const markers = {
+                motor: this.anchor("motor", motorHolder, 0, 24, 0, motor.group),
+                prop: this.anchor("prop", propHolder, 70, 4, 0, prop),
+                esc: this.anchor("esc", esc, -74, 17, -74, escBody),
+            };
+            this.focusSkip.set(motor.group, motor.propMount);
             if (number === 2) {
-                this.anchor("motor", motorHolder, 0, 24, 0);
-                this.anchor("prop", propHolder, 70, 4, 0);
-                this.anchor("esc", esc, -74, 17, -74);
+                for (const [part, marker] of Object.entries(markers)) this.anchors.set(part as KitPart, marker);
             }
 
             this.slots.push({
@@ -728,17 +827,21 @@ export class KitStage {
         this.gravity.position.set(0, -2, 0);
         this.scene.add(this.gravity);
 
-        // Alignment demo, drawn on top of the flight controller. The real arrow points to the
-        // drone's left: the board sits 270 degrees clockwise from Betaflight's default.
+        // Direction lesson, drawn on top of the flight controller: the white arrow is the one printed
+        // on the board, pointing to the drone's left (the board sits 270 degrees clockwise from the
+        // nose); the yellow one is where the setting being tried tells Betaflight it points.
         this.alignReal = createFlatArrow(30, 16, 0xffffff, 0);
         this.alignReal.position.set(0, 23.5, 0);
-        this.alignReal.rotation.y = Math.PI / 2;
+        this.alignReal.rotation.y = flatArrowYaw(270 * DEG);
         this.fcGroup.add(this.alignReal);
         this.alignGhost = createFlatArrow(30, 16, KIT_COLOURS.gravity, 0);
         this.alignGhost.position.set(0, 24, 0);
+        this.alignGhost.rotation.y = flatArrowYaw(0);
         this.fcGroup.add(this.alignGhost);
+        // Out in front of the nose, pointing the way the drone flies.
         this.frontArrow = createFlatArrow(60, 34, KIT_COLOURS.accent, 0);
         this.frontArrow.position.set(0, 2, -230);
+        this.frontArrow.rotation.y = flatArrowYaw(0);
         this.tiltGroup.add(this.frontArrow);
 
         for (const key of ["gimbal", "gravity", "align", "spinArrows", "labels", "chip", "wires"] as Overlay[]) {
@@ -830,6 +933,69 @@ export class KitStage {
         this.camera.fov = this.camera.aspect < 1 ? 32 / Math.max(this.camera.aspect, 0.55) : 32;
         this.camera.updateProjectionMatrix();
         this.wake();
+    }
+
+    /**
+     * Point the camera at a newly picked part. Of a part that comes four times it takes the copy
+     * nearest to where the camera already looks from, so the view swings as little as possible,
+     * and moves the part's label onto that copy.
+     */
+    private setFocus(part: KitPart | null, shot: Shot): void {
+        const lookingFrom = (this.focusPart ? this.focusAzimuth : shot.orbit.azimuth) + this.orbitAzimuth;
+        this.focusPart = part;
+        this.focusObject = null;
+        this.orbitAzimuth = this.orbitElevation = 0;
+        this.orbitZoom = 1;
+        this.orbitVelocity = { az: 0, el: 0 };
+        this.wake();
+        if (!part) return;
+
+        const view = FOCUS_VIEWS[part];
+        const targets = this.focusTargets.get(part) ?? [];
+        this.tiltGroup.getWorldPosition(this.scratchCentre);
+        let best = 0;
+        let bestTurn = Infinity;
+        let bestAzimuth = lookingFrom;
+        targets.forEach((target, i) => {
+            this.boundsOf(target).getCenter(this.scratchFocus);
+            const outward =
+                Math.atan2(this.scratchFocus.x - this.scratchCentre.x, this.scratchFocus.z - this.scratchCentre.z) /
+                DEG;
+            const turn = Math.abs(((outward - lookingFrom + 540) % 360) - 180);
+            if (turn < bestTurn) {
+                best = i;
+                bestTurn = turn;
+                bestAzimuth = outward;
+            }
+        });
+        this.focusObject = targets[best] ?? null;
+        if (view.outward) {
+            // Swing past the arm line on whichever side the camera is coming from.
+            const side = ((lookingFrom - bestAzimuth + 540) % 360) - 180 >= 0 ? 1 : -1;
+            this.focusAzimuth = bestAzimuth + side * (view.turn ?? 0);
+        } else {
+            this.focusAzimuth = lookingFrom;
+        }
+        const marker = this.anchorChoices.get(part)?.[best];
+        if (marker) this.anchors.set(part, marker);
+    }
+
+    /** World bounds of the visible meshes in a focus target, minus whatever it rides along with. */
+    private boundsOf(target: THREE.Object3D): THREE.Box3 {
+        const skip = this.focusSkip.get(target);
+        this.focusBox.makeEmpty();
+        target.updateWorldMatrix(true, true);
+        const visit = (o: THREE.Object3D): void => {
+            if (o === skip || !o.visible) return;
+            if (o instanceof THREE.Mesh) {
+                if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+                this.meshBox.copy(o.geometry.boundingBox!).applyMatrix4(o.matrixWorld);
+                this.focusBox.union(this.meshBox);
+            }
+            o.children.forEach(visit);
+        };
+        visit(target);
+        return this.focusBox;
     }
 
     resetView(): void {
@@ -926,21 +1092,32 @@ export class KitStage {
             this.orbitVelocity.az *= fade;
             this.orbitVelocity.el *= fade;
         }
-        const elevation = THREE.MathUtils.clamp(shot.orbit.elevation + this.orbitElevation, -8, 88);
-        this.orbitElevation = elevation - shot.orbit.elevation;
+        // Parts lesson: a picked part pulls the camera in on it. The frame is the whole drone.
+        const focusPart = this.input.shot === "meet" && this.input.focus !== "frame" ? this.input.focus : null;
+        if (focusPart !== this.focusPart) this.setFocus(focusPart, shot);
         this.cameraTarget.set(...shot.target);
-        let distance = shot.orbit.distance * this.orbitZoom;
-        const focus = this.input.shot === "meet" ? this.anchors.get(this.input.focus as KitPart) : undefined;
-        if (focus) {
-            focus.getWorldPosition(this.scratchFocus);
-            this.cameraTarget.lerp(this.scratchFocus, 0.6);
-            distance *= 0.72;
+        let azimuth = shot.orbit.azimuth;
+        let baseElevation = shot.orbit.elevation;
+        let distance = shot.orbit.distance;
+        if (this.focusPart && this.focusObject) {
+            this.boundsOf(this.focusObject).getBoundingSphere(this.focusSphere);
+            this.cameraTarget.copy(this.focusSphere.center);
+            azimuth = this.focusAzimuth;
+            baseElevation = FOCUS_VIEWS[this.focusPart].elevation;
+            distance = THREE.MathUtils.clamp(
+                this.focusSphere.radius * FOCUS_FILL,
+                FOCUS_MIN_DISTANCE,
+                shot.orbit.distance,
+            );
         }
+        const elevation = THREE.MathUtils.clamp(baseElevation + this.orbitElevation, -8, 88);
+        this.orbitElevation = elevation - baseElevation;
+        distance *= this.orbitZoom;
         orbitPosition(
             {
                 ...shot,
                 target: [this.cameraTarget.x, this.cameraTarget.y, this.cameraTarget.z],
-                orbit: { azimuth: shot.orbit.azimuth + this.orbitAzimuth, elevation, distance },
+                orbit: { azimuth: azimuth + this.orbitAzimuth, elevation, distance },
             },
             this.cameraPos,
         );
@@ -982,7 +1159,8 @@ export class KitStage {
         const amount = this.explode;
 
         this.lidGroup.position.y = EXPLODE_LIFT.lid * amount.lid;
-        this.lidFade = approach(this.lidFade, shot.seeInside ? 0.15 : 1, 3, dt);
+        const lookingInside = this.focusPart !== null && FOCUS_VIEWS[this.focusPart].seeInside === true;
+        this.lidFade = approach(this.lidFade, lookingInside ? 0.06 : shot.seeInside ? 0.15 : 1, 4, dt);
         const lidFade = this.lidFade;
         for (const m of this.lidMaterials) {
             m.opacity = lidFade;
@@ -1218,7 +1396,7 @@ export class KitStage {
             // way the motor should turn, so the bell only shivers.
             let target = poweredSpeed * 60;
             if (realSpin) {
-                target = revealed ? 9 : 0;
+                target = revealed || input.virtualMotors ? 3 + 13 * input.spinLevel : 0;
             }
             const sign = direction === "cw" ? -1 : 1; // positive rotation.y is counter-clockwise from above
             if (escMotor) {
@@ -1239,7 +1417,7 @@ export class KitStage {
                 if (!this.reducedMotion) slot.spinAngle += sign * slot.spinSpeed * dt;
             }
             slot.motor.rotor.rotation.y = slot.spinAngle;
-            const shiver = realSpin && !revealed ? Math.sin(this.time * 90) * 0.6 : 0;
+            const shiver = realSpin && !revealed && !input.virtualMotors ? Math.sin(this.time * 90) * 0.6 : 0;
             slot.motor.group.position.x = shiver;
 
             // Phase wires light as the ESC switches them: bright on battery plus, dimmer on minus,
@@ -1328,10 +1506,15 @@ export class KitStage {
             }
         });
 
-        // Alignment: the ghost arrow sweeps 270 degrees clockwise from the nose to the real arrow.
+        // Direction: the yellow arrow turns the short way round to the setting being tried.
         const align = o("align");
-        this.alignShown = approach(this.alignShown, this.input.alignTurn, 1.4, dt);
-        this.alignGhost.rotation.y = -this.alignShown * 270 * DEG;
+        this.alignAngle = angleApproach(
+            this.alignAngle,
+            this.input.alignSetting * DEG,
+            this.reducedMotion ? 60 : 9,
+            dt,
+        );
+        this.alignGhost.rotation.y = flatArrowYaw(this.alignAngle);
         (this.alignGhost.material as THREE.MeshBasicMaterial).opacity = align * 0.95;
         (this.alignReal.material as THREE.MeshBasicMaterial).opacity = align * 0.55;
         (this.frontArrow.material as THREE.MeshBasicMaterial).opacity = align * 0.85;
@@ -1353,13 +1536,41 @@ export class KitStage {
     }
 
     private updateHighlight(dt: number): void {
-        const pulse = 0.45;
+        const spotlight = this.input.dimOthers && this.input.highlight !== null;
+        if (this.input.highlight !== this.lastHighlight) {
+            this.lastHighlight = this.input.highlight;
+            this.pickFlash = this.reducedMotion || !this.input.highlight ? 0 : 1;
+        }
+        this.pickFlash = Math.max(0, this.pickFlash - dt * 1.3);
+        const glowLevel = (spotlight ? 0.22 : 0.45) + 0.55 * this.pickFlash * this.pickFlash;
+        this.dimmed = approach(this.dimmed, spotlight ? 1 : 0, 6, dt);
+        const darker = 1 - DIM_DEPTH * this.dimmed;
         for (const [part, list] of this.materials) {
-            const target = this.input.highlight === part ? pulse : 0;
+            const lit = this.input.highlight === part;
             for (const m of list) {
-                m.emissiveIntensity = approach(m.emissiveIntensity, target, 8, dt);
+                m.emissive.setHex(KIT_COLOURS.pick);
+                m.emissiveIntensity = approach(m.emissiveIntensity, lit ? glowLevel : 0, 10, dt);
+                tint(m, lit ? 1 : darker, lit ? PICK_TINT * this.dimmed : 0);
             }
         }
+        for (const m of this.unownedMaterials()) {
+            tint(m, darker);
+        }
+    }
+
+    /** Materials that belong to no lesson part (wires, screws, standoffs): they dim with the rest. */
+    private unownedMaterials(): THREE.MeshStandardMaterial[] {
+        if (this.unowned) return this.unowned;
+        const owned = new Set<THREE.Material>([...this.materials.values()].flat());
+        const found = new Set<THREE.MeshStandardMaterial>();
+        this.tiltGroup.traverse((o) => {
+            if (!(o instanceof THREE.Mesh)) return;
+            for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+                if (m instanceof THREE.MeshStandardMaterial && !owned.has(m)) found.add(m);
+            }
+        });
+        this.unowned = [...found];
+        return this.unowned;
     }
 
     private emitAnchors(): void {

@@ -47,11 +47,17 @@
 
                 <div class="dronobox-welcome__connect">
                     <ConnectButton />
+                </div>
+
+                <div class="dronobox-welcome__virtual">
+                    <div>
+                        <strong>{{ $t("dronobox:welcomeVirtualTitle") }}</strong>
+                        <span>{{ $t("dronobox:welcomeVirtualHelp") }}</span>
+                    </div>
                     <UButton
-                        v-if="canDemo"
                         color="neutral"
-                        variant="ghost"
-                        icon="i-lucide-flask-conical"
+                        variant="outline"
+                        icon="i-lucide-monitor"
                         :label="$t('dronobox:welcomeDemo')"
                         @click="connectVirtual"
                     />
@@ -115,11 +121,10 @@ const store = useDronoBoxStore();
 const instructorOpen = ref(false);
 const lookInside = ref(false);
 
-// Walk through the lessons with Betaflight's built-in pretend flight controller. Only in dev
-// builds and for instructors: participants always plug in their real drone.
-const canDemo = computed(() => import.meta.env.DEV || store.instructorUnlocked);
-
+// Every lesson also works without a kit: Betaflight's virtual flight controller, with the
+// DronoBox's own virtual drone answering for the sensors (see stores/dronoboxVirtual.ts).
 function connectVirtual(): void {
+    store.selectProgress("virtual");
     DeviceHandler.devicePicker.selectedDevice = "virtual";
     connectDisconnect();
 }
@@ -316,6 +321,33 @@ function setLanguage(code: string): void {
             .sidebar-connect__group > button:last-child:not(.sidebar-connect__main):hover {
                 box-shadow: inset 0 0 0 1px var(--dronobox-ink);
             }
+        }
+    }
+    &__virtual {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        max-width: 30rem;
+        padding: 0.9rem 1rem;
+        border-radius: 0.9rem;
+        box-shadow: inset 0 0 0 1px var(--dronobox-line-strong);
+
+        div {
+            display: grid;
+            gap: 0.15rem;
+        }
+        strong {
+            font-size: 0.95rem;
+            color: var(--dronobox-ink);
+        }
+        span {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: var(--dronobox-ink-soft);
+        }
+        button {
+            flex: none;
         }
     }
     &__trouble {

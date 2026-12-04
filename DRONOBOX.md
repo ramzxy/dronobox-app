@@ -8,19 +8,20 @@ Betaflight is GPL-3.0-or-later and so is this fork. The files listed below were 
 
 - A welcome page with the 3D DronoBox and its own Connect button (Betaflight's sidebar, status bar, sponsors and community links are hidden while the workshop lock is on).
 - After connecting, eight lessons, mirroring the DronoBox V2 manual ("Drone Bible") and the 2026 workshop deck:
-    1. **Parts**: a checklist for the participant's own build. Each part opens a bubble on the 3D model with what it does and what to check (arms tight, solder joints clean, props still off, battery unplugged and undamaged); **Looks right** ticks it and moves on to the next part. The checks are short on purpose: the assembly manual covers the detail.
+    1. **Parts**: a diagram of the eight parts drawn as the system they form (power from the battery through the power board and ESCs to the motors, signals from the receiver through the flight controller to the ESCs, the frame around it all) is also the checklist. Picking a part, in the diagram or on the model, colours it amber on the 3D model while the rest of the kit goes dark, flies the camera to it (to the nearest of the four motors, props or ESCs; the lid fades for the boards inside), lights the lines it sits on in the diagram, and shows a card in a fixed place under the diagram: what the part does, how it connects, and what to check on the participant's own build. **Looks right** ticks it and moves on to the next part. The checks are short on purpose: the assembly manual covers the detail.
     2. **Level**: a bubble level. Once the drone has been flat and still for two seconds, the accelerometer calibrates by itself. This comes first because lying still also lets the gyroscope finish zeroing itself after power-up; until it has, the model trails behind the real drone.
-    3. **Direction**: an experiment in three steps. Tip the nose down and watch the model tip sideways; set CW 270° (one button, saves and reboots, drone flat on the table); tip the nose down again and watch it tip forward. The accelerometer's zero is stored in the board's own frame, so after the direction changes the app calibrates once more, automatically, before step three.
-    4. **Gyroscope**: the lid lifts, the flight controller rises out of the body and three axis rings follow the real drone. One tile per axis lights up while the drone turns about it; tapping a tile rocks the model about that axis. Then **Match the tilt**: a see-through drone takes five poses and the participant tilts the real drone to copy each one, against the clock.
-    5. **Motors**: the ESC lesson, one page built around the motor drawing: the six-step switching on wires A, B and C next to a top view of the motor's coils and magnet, slowed right down, with a line under it saying what the current step does. The throttle sets the pace and **One step** stops the motor and goes on by hand; the 3D motor steps and its wires light in the same order. Four numbered points explain how to read the drawing, and **Swap two wires** crosses two wires and reverses the motor. Then a direction puzzle: all motors start clockwise, a tap flips one, a meter shows the twist on the frame, and take-off shows the result with a hint for what to change.
+    3. **Direction**: the participant works out the board direction. A top view of the drone has a yellow arrow for where Betaflight thinks the board's arrow points, settable to 0°, 90°, 180° or 270° clockwise (a radio group, so arrow keys work); on the 3D board the same yellow arrow turns next to the real, white one. It starts at what the board has now. Tipping the nose down shows what each setting would do before anything is saved: the app turns the live reading the way Betaflight would with that setting, so the model tips right, back, left or forward, and each setting gets a tick or a cross. Only CW 270°, and only once it has been seen to tip the model forward, can be saved (one save, one reboot). The accelerometer's zero is stored in the board's own frame, so after the direction changes the app calibrates once more, automatically, while the drone lies flat.
+    4. **Gyroscope**: the lid lifts, the flight controller rises out of the body and three axis rings follow the real drone. The lesson is about turn rate, not tilt: one tile per axis shows how fast the drone turns about it (°/s, from the attitude readings), a trace shows the last six seconds, and held still at an angle every line goes flat. Turning about all three axes unlocks Next; tapping a tile rocks the model about that axis. Then **Match the tilt**: a 3-2-1 countdown, six rounds that get harder (bigger tilts, both axes, a tighter match), a top-view dial with the drone's tilt as a dot and the pose as a ring, a hint for which way to go, and a best time for the session. The see-through drone on the model shows the same pose.
+    5. **Motors**: the ESC lesson, one page built around the motor drawing: the six-step switching on wires A, B and C next to a top view of the motor. The magnet is drawn red N and blue S, and each coil with current shows the pole it makes on the side facing the magnet, so the magnet visibly turns its N towards the S coil. Slowed right down, with a line under it saying what the current step does. **One step** goes on by hand and the speed slider runs it; the 3D motor steps and its wires light in the same order. Three short points explain it, and **Swap two wires** crosses two wires and reverses the motor. Then a direction puzzle: all motors start clockwise and every prop on the map turns the way it is set; a tap flips one, arrows round the body and a meter show the twist on the frame, a count shows how many turn each way, and take-off shows the result with a hint for what to change.
     6. **Safety**: three ticks: props off (the 3D props come off), someone watching, battery plugged in (the 3D battery slides in). The battery goes into the power board, not the flight controller, so Betaflight cannot detect it and the participant ticks it.
-    7. **Spin test**: unlock the motor test, then the app walks through M1 to M4: hold to spin, say which way it turned, and a right answer moves on to the next motor. The direction is only revealed after answering.
+    7. **Spin test**: unlock the motor test, then the app walks through M1 to M4. The participant drags a slider to spin the motor: the further, the faster, up to the kit's test throttle (`motorTestOffset`), and letting go springs it back and stops the motor. It works with mouse and touch only, because any key press switches Betaflight's motor test off. Once the motor has run for a moment the question appears: which way did it turn? A right answer moves on to the next motor; the direction is only revealed after answering. With the virtual drone, the motor on the 3D model turns its real way.
     8. **Ready**: pre-flight checklist.
 - Every lesson shows its "How it works" explanation openly instead of folding it away.
 - After the parts checklist, the 3D drone follows the real one on every step.
 - The 3D view can be dragged in any direction and zoomed with the scroll wheel on every step.
 - There is no radio lesson: the workshop does not connect a transmitter.
 - English and Dutch.
+- **Use a virtual drone** on the welcome page runs every lesson without a kit (see below).
 
 Progress lives in `sessionStorage`, so it survives the reboot after saving, but the next group on the same laptop starts fresh once the browser is closed. If the connection drops mid-flow, the welcome page says which step to carry on from.
 
@@ -53,7 +54,18 @@ Motors, propellers, ESCs, receiver and battery are not in the STEP; they are mod
 
 The PIN keeps curious hands out of PID tuning. It is not security.
 
-In a dev build (`npm run dev`) every step can be opened or skipped without the PIN, and the welcome page has **Try it without a drone**, which connects Betaflight's built-in virtual flight controller.
+In a dev build (`npm run dev`) every step can be opened or skipped without the PIN.
+
+## Virtual drone
+
+**Use a virtual drone** on the welcome page connects Betaflight's built-in virtual flight controller. On its own that only fills in a static configuration, so `src/stores/dronoboxVirtual.ts` answers for the sensors the lessons read, like a fresh kit would:
+
+- The attitude follows how the drone is held in the **Virtual drone** panel over the 3D view (`VirtualDroneDock.vue`): press towards a side to tip that side down, drag the outer ring to turn it, or use the arrow keys, Q/E and Space. Let go near flat and it settles on the table, perfectly still; tilted further, it stays "in your hand" with a slight shake.
+- The flight controller sits turned 270° in the body and the alignment starts at Default, so tipping the nose down reads as a roll until CW 270° is saved. Saving goes through Betaflight's virtual reboot (disconnect and reconnect).
+- The accelerometer reads about 3° off and is flagged as uncalibrated until it is calibrated; calibrating takes whatever the board reads at that moment as level.
+- In the spin test the 3D motor turns its real way, since the model is the drone.
+
+The virtual drone's settings and its lesson progress are kept in `sessionStorage` apart from a real kit's, so trying it never ticks off steps for a real drone.
 
 ## Defaults that differ from upstream
 
@@ -68,12 +80,15 @@ On a laptop's first run (`src/dronobox/init.ts`):
 New:
 
 - `src/components/tabs/DronoBoxTab.vue`: the guided flow.
-- `src/components/dronobox/`: `KitStageView` (3D canvas, part labels, part bubble), `EscLesson` and `MotorPhases` (the ESC lesson), `MotorMap`, `InstructorDialog`, `DronoBoxWelcome`, `DronoBoxLogo`.
+- `src/components/dronobox/`: `KitStageView` (3D canvas, part labels), `PartsMap` (the parts lesson's diagram), `AlignLesson` (the direction lesson), `GyroLesson`, `GyroTrace` and `TiltTarget` (the gyroscope lesson and tilt game), `EscLesson` and `MotorPhases` (the ESC lesson), `DirectionPuzzle`, `SpinTest` and `SpinThrottle` (the spin test), `MotorMap`, `InstructorDialog`, `DronoBoxWelcome`, `DronoBoxLogo`, `VirtualDroneDock`.
 - `src/dronobox/stage/`: `KitStage` (scene, camera shots, exploded views, overlays, sandbox flight), `kitParts` (bought parts and overlays), `kitMesh` (loader for the CAD mesh).
 - `src/composables/dronobox/useDronoBoxFc.ts`: all flight-controller traffic for the tab. It reuses upstream composables (`useMotorTesting`, `useMotorsData`, `useMspCliSession`, `useReboot`).
 - `src/stores/dronobox.ts`: progress, parts checklist, pending re-level, motor answers, instructor lock.
+- `src/stores/dronoboxVirtual.ts`: the virtual drone.
+- `src/composables/dronobox/useGyroLesson.ts`: turn rates, the trace history and the tilt game.
 - `src/dronobox/kit.ts`: kit facts (alignment, motor map, PIN, baseline, source URL).
 - `src/dronobox/esc.ts`: six-step switching and coil layout for the ESC drawing.
+- `src/dronobox/alignment.ts`: Betaflight's board rotations, used for the direction lesson's preview and by the virtual drone.
 - `src/dronobox/sandbox.ts`, `init.ts`, `dronobox.css`.
 - `locales/{en,nl}/dronobox.json`: strings in their own i18next namespace, so Crowdin updates to `messages.json` never conflict.
 - `tools/dronobox/build_kit_mesh.py`, `src/public/dronobox/dronobox-v2.bin`.
@@ -91,7 +106,8 @@ Changed upstream files (kept small to make rebasing easy):
 
 ## Not done yet
 
-- Not tried on a real DronoBox. The virtual flight controller reports a constant attitude, so the live gyro lessons, the ghost game, the nose-down check in the direction lesson and the stillness check were only exercised in code and with simulated values.
+- Not tried on a real DronoBox. The live gyro lessons, the ghost game, the nose-down check in the direction lesson and the stillness check have only run against the virtual drone.
+- The direction preview takes Default to mean CW 0° (the target's own gyro rotation is none). If the F4V3S target has a built-in rotation, the preview from Default is off by it; check on a real board that 270° is the setting that tips the model forward before saving.
 - The attitude sign convention is copied from Betaflight's Setup tab; check on a real board that tilting the nose down tips the 3D nose down.
 - On firmware with MSP API 1.47+ (2025.12 and later) alignment goes through the CLI (`gyro_1_sensor_align`). On older firmware it goes through MSP. Check which firmware the kits run.
 - The re-level after setting the direction ran only against the virtual flight controller. On a real board, check that the second calibration finishes after the reboot and that angle mode holds level.

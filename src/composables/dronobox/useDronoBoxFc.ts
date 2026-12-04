@@ -28,8 +28,10 @@ import { bit_check } from "@/js/bit";
 import EscProtocols from "@/js/utils/EscProtocols";
 import { API_VERSION_1_47 } from "@/js/data_storage";
 import DeviceHandler from "@/js/device_handler";
+import { reinitializeConnection } from "@/js/serial_backend";
 import { useFlightControllerStore } from "@/stores/fc";
 import { useConnectionStore } from "@/stores/connection";
+import { useVirtualDroneStore } from "@/stores/dronoboxVirtual";
 import { useInterval } from "@/composables/useInterval";
 import { useReboot } from "@/composables/useReboot";
 import { runTabLoad } from "@/composables/useTabLoad";
@@ -67,10 +69,6 @@ function keepConnectionThroughReboot(): void {
     DeviceHandler.devicePicker.autoConnect = true;
 }
 
-// The virtual FC resets its whole config on every connect, so a saved alignment would read back
-// as DEFAULT and the step could never be finished without a board. Remember what was written.
-let virtualAlignment: string | null = null;
-
 /**
  * Everything the DronoBox guided tab asks of the flight controller. Must be called from a
  * component's setup: the motor test and the intervals tear themselves down on unmount.
@@ -79,6 +77,10 @@ let virtualAlignment: string | null = null;
 export function useDronoBoxFc(showWarning: (message: string) => void) {
     const fcStore = useFlightControllerStore();
     const connectionStore = useConnectionStore();
+    // Without a board, the virtual drone answers instead: it fills in the attitude, the
+    // accelerometer flag and the board direction the way a real DronoBox would.
+    const virtualDrone = useVirtualDroneStore();
+    const isVirtual = computed(() => connectionStore.virtualMode);
     const { addInterval, removeInterval } = useInterval();
     const { saveAndReboot } = useReboot();
     const { loadMotorsData } = useMotorsData();
@@ -100,7 +102,7 @@ export function useDronoBoxFc(showWarning: (message: string) => void) {
     function startAttitudePolling(): void {
         addInterval(
             "dronobox_attitude",
-            () => MSP.send_message(MSPCodes.MSP_ATTITUDE, false, false),
+            () => (isVirtual.value ? virtualDrone.tick() : MSP.send_message(MSPCodes.MSP_ATTITUDE, false, false)),
             ATTITUDE_POLL_MS,
             true,
         );
@@ -144,13 +146,27 @@ export function useDronoBoxFc(showWarning: (message: string) => void) {
         zeroThrottle,
     );
     const spinningMotor = ref<number | null>(null);
+    /** 0..1, the share of the kit's test throttle the spinning motor gets. */
+    const spinLevel = ref(0);
+    let lastSpinSent = 0;
 
-    function spinMotor(number: number): void {
+    /**
+     * Spin one motor. `level` scales the kit's test throttle (`motorTestOffset`), so the most a
+     * participant can ever ask for is that offset; a dragged slider sends at most every 40 ms.
+     */
+    function spinMotor(number: number, level = 1): void {
         if (!motorsTestingEnabled.value || !motorStateReady.value || isArmed.value) {
             return;
         }
+        const share = Math.max(0, Math.min(1, level));
+        const now = performance.now();
+        spinLevel.value = share;
+        if (spinningMotor.value === number && now - lastSpinSent < 40) {
+            return;
+        }
+        lastSpinSent = now;
         const values = new Array<number>(8).fill(zeroThrottle.value);
-        values[number - 1] = zeroThrottle.value + DRONOBOX_KIT.motorTestOffset;
+        values[number - 1] = zeroThrottle.value + Math.round(DRONOBOX_KIT.motorTestOffset * share);
         sendMotorCommand(values);
         spinningMotor.value = number;
     }
@@ -158,6 +174,7 @@ export function useDronoBoxFc(showWarning: (message: string) => void) {
     function stopMotors(): void {
         sendMotorCommand(new Array<number>(8).fill(zeroThrottle.value));
         spinningMotor.value = null;
+        spinLevel.value = 0;
     }
 
     // --- load ----------------------------------------------------------------------------------
@@ -173,6 +190,9 @@ export function useDronoBoxFc(showWarning: (message: string) => void) {
             },
             (error) => console.error("DronoBox: loading flight controller data failed", error),
         );
+        if (ok && isVirtual.value) {
+            virtualDrone.attach();
+        }
         motorStateReady.value = ok === true;
         loaded.value = ok === true;
         if (ok) {
@@ -189,8 +209,8 @@ export function useDronoBoxFc(showWarning: (message: string) => void) {
     const alignmentBusy = ref(false);
 
     async function readAlignment(): Promise<void> {
-        if (connectionStore.virtualMode && virtualAlignment) {
-            alignment.value = virtualAlignment;
+        if (isVirtual.value) {
+            alignment.value = virtualDrone.alignment;
             return;
         }
         if (!alignmentViaCli.value) {
@@ -219,8 +239,11 @@ export function useDronoBoxFc(showWarning: (message: string) => void) {
         alignmentBusy.value = true;
         keepConnectionThroughReboot();
         try {
-            if (connectionStore.virtualMode) {
-                virtualAlignment = DRONOBOX_KIT.gyroAlignCli;
+            if (isVirtual.value) {
+                // Same as a real save: the "board" restarts and the tab mounts again.
+                virtualDrone.setAlignment("CW270");
+                reinitializeConnection();
+                return true;
             }
             if (alignmentViaCli.value) {
                 const lines = await sendCli(`set gyro_1_sensor_align = ${DRONOBOX_KIT.gyroAlignCli}`);
@@ -254,6 +277,9 @@ export function useDronoBoxFc(showWarning: (message: string) => void) {
         // The FC cannot answer while it calibrates; polling would only fill the queue.
         stopAttitudePolling();
         try {
+            if (isVirtual.value) {
+                virtualDrone.calibrateAcc();
+            }
             await new Promise<void>((resolve) =>
                 MSP.send_message(MSPCodes.MSP_ACC_CALIBRATION, false, false, () => resolve()),
             );
@@ -281,6 +307,7 @@ export function useDronoBoxFc(showWarning: (message: string) => void) {
     }
 
     return {
+        isVirtual,
         loaded,
         load,
         attitude,
@@ -298,6 +325,7 @@ export function useDronoBoxFc(showWarning: (message: string) => void) {
         motorsTestingEnabled,
         motorStateReady,
         spinningMotor,
+        spinLevel,
         spinMotor,
         stopMotors,
         baselineAvailable,

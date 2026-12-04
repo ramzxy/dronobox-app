@@ -11,17 +11,6 @@
             </div>
 
             <div class="esc-lesson__controls">
-                <label for="dbx-esc-speed">{{ $t("dronobox:escSpeed") }}</label>
-                <output for="dbx-esc-speed">{{ Math.round(throttle * 100) }}%</output>
-                <input
-                    id="dbx-esc-speed"
-                    :value="throttle"
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.01"
-                    @input="emit('update:throttle', Number(($event.target as HTMLInputElement).value))"
-                />
                 <div class="esc-lesson__buttons">
                     <UButton
                         color="neutral"
@@ -39,6 +28,18 @@
                         @click="emit('update:swapped', !swapped)"
                     />
                 </div>
+                <label for="dbx-esc-speed">{{ $t("dronobox:escSpeed") }}</label>
+                <output for="dbx-esc-speed">{{ Math.round(throttle * 100) }}%</output>
+                <input
+                    id="dbx-esc-speed"
+                    :value="throttle"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    @input="emit('update:throttle', Number(($event.target as HTMLInputElement).value))"
+                />
+                <small>{{ $t("dronobox:escSpeedHint") }}</small>
             </div>
 
             <p class="esc-lesson__verdict" :class="started ? 'is-ok' : 'is-idle'" role="status">
@@ -53,7 +54,7 @@
         <section class="esc-lesson__how">
             <h2>{{ $t("dronobox:escHowTitle") }}</h2>
             <ol>
-                <li v-for="point in 5" :key="point">
+                <li v-for="point in 3" :key="point">
                     <strong>{{ $t(`dronobox:escHow${point}Title`) }}</strong>
                     <span>{{ $t(`dronobox:escHow${point}Body`) }}</span>
                 </li>
@@ -195,6 +196,12 @@ const turning = computed(() => escTurnDirection(props.direction, props.swapped))
         input {
             grid-column: 1 / -1;
             width: 100%;
+            accent-color: var(--dronobox-accent);
+        }
+        small {
+            grid-column: 1 / -1;
+            font-size: 0.78rem;
+            color: var(--dronobox-ink-faint);
         }
     }
 
@@ -203,7 +210,7 @@ const turning = computed(() => escTurnDirection(props.direction, props.swapped))
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem;
-        margin-top: 0.35rem;
+        margin-bottom: 0.4rem;
     }
 
     &__how {

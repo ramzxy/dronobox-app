@@ -42,43 +42,82 @@
         "message": "The gyroscope"
     },
     "gyroLead": {
-        "message": "The gyroscope feels the drone turning. Pick it up and tilt it: each axis lights up while you move."
-    },
-    "gyroTask": {
-        "message": "Tilt and turn your drone, or tap an axis to see it on the model."
+        "message": "A gyroscope feels how fast the drone is turning, in degrees per second. Pick it up, turn it every way and watch the lines jump."
     },
     "gyroWhy": {
-        "message": "When the drone starts to tip, the flight controller adjusts the motor speeds to correct it. The gyro measures the rotation so the controller can respond."
+        "message": "When the drone starts to tip, the gyro feels the turn straight away and the flight controller speeds up the motors on the low side to catch it. It does this thousands of times a second."
     },
     "gyroWaiting": {
-        "message": "Tilt your drone to continue"
+        "message": "Turn all three axes to continue"
     },
     "gyroConfirm": {
-        "message": "Movement checked"
+        "message": "Gyro checked"
     },
     "alignTitle": {
         "message": "Which way is forward?"
     },
     "alignLead": {
-        "message": "Inside the frame, the flight controller sits a quarter turn rotated. Betaflight has to know, or it mixes up tipping forward and tipping sideways."
+        "message": "Betaflight assumes the arrow printed on the flight controller points to the nose. Turn the yellow arrow to where the board's own arrow points (white on the 3D model), then tip the nose down to test it."
     },
-    "alignDefault": {
-        "message": "Default"
+    "alignDialLabel": {
+        "message": "Board turned clockwise"
+    },
+    "alignNose": {
+        "message": "Nose"
+    },
+    "alignNow": {
+        "message": "now"
+    },
+    "alignResult_forward": {
+        "message": "model tips forward"
+    },
+    "alignResult_back": {
+        "message": "model tips backwards"
+    },
+    "alignResult_left": {
+        "message": "model tips left"
+    },
+    "alignResult_right": {
+        "message": "model tips right"
+    },
+    "alignVerdict_loading": {
+        "message": "Reading the flight controller…"
+    },
+    "alignVerdict_flat": {
+        "message": "Tip the nose down and watch the model."
+    },
+    "alignVerdict_wrongTip": {
+        "message": "That's not the nose going down. Tip the nose towards the table."
+    },
+    "alignVerdict_forward": {
+        "message": "The model tips forward too. That's the one."
+    },
+    "alignVerdict_right": {
+        "message": "The model tips onto its right side. Try another setting."
+    },
+    "alignVerdict_left": {
+        "message": "The model tips onto its left side. Try another setting."
+    },
+    "alignVerdict_back": {
+        "message": "The model tips backwards. Try another setting."
     },
     "alignApply": {
-        "message": "Set CW 270° and save"
+        "message": "Save {{setting}}"
     },
-    "alignConfirm": {
-        "message": "Direction checked"
+    "alignSaveHint": {
+        "message": "Put it flat on the table first. Saving restarts the flight controller."
+    },
+    "alignSaved": {
+        "message": "{{setting}} is saved on the flight controller."
     },
     "alignUnknown": {
-        "message": "This firmware doesn't report the board direction here. Ask a DroneTeam member to check it."
+        "message": "This firmware doesn't tell us the board direction. Ask a DroneTeam member to check it."
     },
     "alignFailed": {
         "message": "Couldn't save the board direction. Ask a DroneTeam member for help."
     },
     "alignWhy": {
-        "message": "Betaflight assumes the arrow printed on the flight controller points to the nose. On the DronoBox it points to the left, 270° clockwise from the nose, so this setting turns it back. The level you calibrated is stored in the board's own directions, so it is measured again afterwards. Saving restarts the board; the app reconnects by itself."
+        "message": "This setting tells Betaflight how far the board is turned from the nose. On the DronoBox that's 270° clockwise, so Betaflight turns every reading back by 270° before using it. The level from the last step was measured with the old setting. After saving, the drone measures it again."
     },
     "levelTitle": {
         "message": "Calibrate the accelerometer"
@@ -87,19 +126,19 @@
         "message": "The accelerometer feels which way is down. Calibrating tells the drone what flat looks like."
     },
     "levelTask": {
-        "message": "Put the drone on a flat table and let go. Calibration starts by itself."
+        "message": "Put the drone on a flat table and let go. After two seconds of lying still, it calibrates by itself."
     },
     "levelWhy": {
-        "message": "In angle mode, the drone levels itself when you let go of the sticks, and it uses the accelerometer to find level. Lying still helps the gyroscope too: when the board starts, it measures its own zero, and until it has, the model trails behind your drone."
+        "message": "In angle mode the drone levels itself when you let go of the sticks. It uses the accelerometer to know where level is. If the calibration is off, the drone drifts. Lying still helps the gyroscope too. Right after start-up it measures what it reads at rest, and until that's done, the model lags behind your drone."
     },
     "safetyTitle": {
         "message": "Before the motors spin"
     },
     "safetyLead": {
-        "message": "Remove all four propellers before testing the motors. Leave them off for the whole test: a spinning propeller can cut you."
+        "message": "Take all four propellers off before you test the motors, and leave them off for the whole test. A spinning propeller can cut you."
     },
     "safetyPropsOff": {
-        "message": "I checked: all four propellers are removed"
+        "message": "I've checked that all four propellers are off"
     },
     "safetyWatcher": {
         "message": "A DroneTeam member is watching me"
@@ -108,7 +147,7 @@
         "message": "The battery is plugged in"
     },
     "safetyBatteryHelp": {
-        "message": "Plug it into the power board only after the propellers are off. Keep the USB cable in."
+        "message": "The motors run on the battery, not on USB. Plug it into the power board with the propellers off, and keep the USB cable in."
     },
     "safetyContinue": {
         "message": "Start the spin test"
@@ -117,13 +156,13 @@
         "message": "Spin test"
     },
     "motorsLead": {
-        "message": "Spin each motor for a moment and say which way it turned, looking from above."
+        "message": "Spin each motor, watch which way it turns, then pick the answer."
     },
     "motorsEnable": {
         "message": "Enable motor test"
     },
     "motorsEnableHelp": {
-        "message": "Press any keyboard key to stop all motors."
+        "message": "Press any key to stop all motors."
     },
     "motorsMapLabel": {
         "message": "Top view of the drone"
@@ -133,9 +172,6 @@
     },
     "motorsPickMotor": {
         "message": "Motor {{n}}"
-    },
-    "motorsHold": {
-        "message": "Hold to spin motor {{n}}"
     },
     "motorsQuestion": {
         "message": "Which way did it turn, seen from above?"
@@ -153,10 +189,10 @@
         "message": "CCW"
     },
     "motorsCorrect": {
-        "message": "Motor {{n}} spins the right way."
+        "message": "M{{n}} spins the right way."
     },
     "motorsWrong": {
-        "message": "Motor {{n}} spins the wrong way. Unplug the battery, swap any two of the three wires between this motor and its ESC, plug the battery back in and test again."
+        "message": "M{{n}} spins the wrong way. Unplug the battery, swap any two of the three wires between this motor and its ESC, then plug the battery back in and test again."
     },
     "motorsRetry": {
         "message": "Test again"
@@ -168,7 +204,7 @@
         "message": "All motors spin the right way"
     },
     "motorsWhy": {
-        "message": "Turning a propeller also twists the frame in the opposite direction. With two motors turning each way, those forces balance. To turn the drone, the controller speeds up one pair and slows the other."
+        "message": "Every spinning propeller also twists the frame the opposite way. With two turning each way, the twists cancel out. To turn the drone left or right, the flight controller speeds up one diagonal pair and slows down the other."
     },
     "posFrontLeft": {
         "message": "front left"
@@ -186,10 +222,10 @@
         "message": "Before your first flight"
     },
     "doneLead": {
-        "message": "Ask a DroneTeam member to check the drone and help you fly it."
+        "message": "Your drone passed every check. Ask a DroneTeam member to look it over and help you fly it."
     },
     "doneProps": {
-        "message": "With the battery unplugged, fit each propeller to the matching motor direction"
+        "message": "Unplug the battery, then fit each propeller to a motor that spins the same way"
     },
     "doneHover": {
         "message": "Start with a low hover"
@@ -204,13 +240,13 @@
         "message": "Instructor mode"
     },
     "instructorText": {
-        "message": "Enter your PIN to open the full Betaflight settings. Return to workshop mode when finished."
+        "message": "Enter your PIN to open the full Betaflight settings. Switch back to workshop mode when you're done."
     },
     "instructorPin": {
         "message": "PIN"
     },
     "instructorWrong": {
-        "message": "Incorrect PIN. Try again."
+        "message": "Wrong PIN. Try again."
     },
     "instructorUnlock": {
         "message": "Unlock"
@@ -231,7 +267,7 @@
         "message": "Restore kit settings"
     },
     "instructorBaselineMissing": {
-        "message": "No saved kit settings are available. Ask the workshop organiser to add them."
+        "message": "There are no saved kit settings yet. Ask the workshop organiser to add them."
     },
     "instructorBaselineOk": {
         "message": "Kit settings restored. The flight controller is restarting."
@@ -252,13 +288,13 @@
         "message": "Set up your drone"
     },
     "welcomeLead": {
-        "message": "Check the sensors and motor directions before your first flight."
+        "message": "Check your drone step by step before its first flight, and see how each part works."
     },
     "welcomeStep1": {
         "message": "Connect the USB cable"
     },
     "welcomeStep1Help": {
-        "message": "Connect the drone to your laptop with a micro-USB cable. Leave the battery unplugged."
+        "message": "Plug the drone into your laptop with a micro-USB cable. Leave the battery unplugged."
     },
     "welcomeStep2": {
         "message": "Press Connect"
@@ -270,7 +306,7 @@
         "message": "Drone not listed?"
     },
     "welcomeTrouble1": {
-        "message": "Try a USB cable that supports data. Charge-only cables will not work."
+        "message": "Try a USB cable that carries data. Charge-only cables won't work."
     },
     "welcomeTrouble2": {
         "message": "Try another USB port on the laptop."
@@ -279,7 +315,7 @@
         "message": "Use Chrome or Edge for the USB connection."
     },
     "welcomeTrouble4": {
-        "message": "Ask a DroneTeam member if it still does not appear."
+        "message": "Still not there? Ask a DroneTeam member."
     },
     "welcomeFooter": {
         "message": "Built by DroneTeam Twente on Betaflight, the open-source flight controller software (GPL-3.0)."
@@ -291,7 +327,7 @@
         "message": "Skip step"
     },
     "welcomeResume": {
-        "message": "Connect to resume step {{n}}: {{step}}."
+        "message": "Connect to carry on from step {{n}}, {{step}}."
     },
     "stepOf": {
         "message": "{{n}} of {{total}}"
@@ -306,7 +342,7 @@
         "message": "Check your drone"
     },
     "meetLead": {
-        "message": "Go through each part: read what it does, check it on your own drone, then tick it off."
+        "message": "Your DronoBox is built from eight parts. Pick one in the diagram, find it on your drone and check it."
     },
     "meetDone": {
         "message": "Next: calibrate"
@@ -315,49 +351,49 @@
         "message": "Frame"
     },
     "partFrameFact": {
-        "message": "The PLA frame holds the parts together. Its four arms use a truss shape to keep them light and stiff."
+        "message": "The 3D-printed body and the four arms that everything else is bolted to. The arms are open trusses, which keeps them stiff without making them heavy."
     },
     "partFc": {
         "message": "Flight controller"
     },
     "partFcFact": {
-        "message": "The F4V3S flight controller runs Betaflight. It reads the sensors and adjusts each motor to keep the drone steady."
+        "message": "The brain of the drone. This F4V3S board runs Betaflight and carries the accelerometer and gyroscope you test in the next steps. Thousands of times a second it works out how the drone is tilting and tells each motor how hard to push."
     },
     "partPdb": {
         "message": "Power board"
     },
     "partPdbFact": {
-        "message": "The Matek power board distributes battery power to the four ESCs and supplies 5 V to the flight controller."
+        "message": "The Matek board shares the battery's power between the four ESCs. It also turns some of it into a steady 5 V for the flight controller."
     },
     "partEsc": {
         "message": "ESC"
     },
     "partEscFact": {
-        "message": "Each motor has a LittleBee 20 A ESC. It switches power through the motor's three wires to make it turn."
+        "message": "Short for electronic speed controller. Each motor has its own LittleBee 20 A. It switches battery power through the motor's three wires in turn, and how fast it switches sets the motor's speed."
     },
     "partMotor": {
         "message": "Motor"
     },
     "partMotorFact": {
-        "message": "The X2807 motor turns the propeller. Its 1300 KV rating means roughly 1300 rpm per volt with no load."
+        "message": "The X2807 spins the propeller. It's rated 1300 KV, which means about 1300 rpm for every volt with no propeller on. On a full battery that's around 16,000 rpm."
     },
     "partProp": {
         "message": "Propeller"
     },
     "partPropFact": {
-        "message": "The 8-inch propellers push air down to lift the drone. Two turn clockwise and two counter-clockwise."
+        "message": "The 8-inch propellers push air down, and that's what lifts the drone. Two spin clockwise and two counter-clockwise, so their twists cancel out and the drone doesn't spin on the spot."
     },
     "partReceiver": {
         "message": "Receiver"
     },
     "partReceiverFact": {
-        "message": "The RadioMaster RP2 receives the transmitter signal and passes your stick positions to the flight controller."
+        "message": "The RadioMaster RP2 picks up the radio signal from the transmitter in your hands."
     },
     "partBattery": {
         "message": "Battery"
     },
     "partBatteryFact": {
-        "message": "The 3S 2200 mAh LiPo powers the drone. Never puncture the battery or short-circuit its connector."
+        "message": "This 3S LiPo has three 3.7 V cells in a row, about 11 V in total, and holds 2200 mAh. It packs a lot of energy for its size, so never puncture it or let its wires touch each other."
     },
     "axisRoll": {
         "message": "Roll"
@@ -368,14 +404,11 @@
     "axisYaw": {
         "message": "Yaw"
     },
-    "alignReplay": {
-        "message": "Replay"
-    },
     "escTitle": {
         "message": "The ESC"
     },
     "escLead": {
-        "message": "The flight controller sends the ESC one number: how fast. The ESC turns that into power by switching the motor's three wires on and off in a fixed order. Here it is slowed right down so you can follow it."
+        "message": "The ESC spins the motor by sending current through its three wires in turn. Here it's slowed right down so you can watch each step."
     },
     "escFact2": {
         "message": "On a real drone, unplug the battery before you change motor wires."
@@ -387,19 +420,19 @@
         "message": "Make it hover"
     },
     "sandboxLead": {
-        "message": "Tap a motor to flip its direction, then take off. This is a simulation; the real motors stay off."
+        "message": "Tap a motor to flip its direction, then take off. It's only a simulation, so the real motors stay off."
     },
     "sandbox_stable": {
-        "message": "It hovers. The clockwise pair balances the counter-clockwise pair; matching motors sit diagonally opposite each other."
+        "message": "It hovers. Two propellers turn each way and their twists cancel out. Each pair sits on opposite corners."
     },
     "sandbox_spinCw": {
-        "message": "The frame turns clockwise because more propellers turn counter-clockwise."
+        "message": "It spins round clockwise, because more propellers turn counter-clockwise."
     },
     "sandbox_spinCcw": {
-        "message": "The frame turns counter-clockwise because more propellers turn clockwise."
+        "message": "It spins round counter-clockwise, because more propellers turn clockwise."
     },
     "sandbox_unstable": {
-        "message": "It flips: the flight controller corrects with the wrong motors."
+        "message": "It wobbles and flips over, because the flight controller corrects with the wrong motors."
     },
     "sandboxTakeOff": {
         "message": "Take off"
@@ -414,13 +447,13 @@
         "message": "The 3D view couldn't load. Reload the page to try again."
     },
     "welcomeDemo": {
-        "message": "Try it without a drone"
+        "message": "Use a virtual drone"
     },
     "gameTitle": {
         "message": "Match the tilt"
     },
     "gameLead": {
-        "message": "Copy the outline on the model with your drone. Five poses, against the clock."
+        "message": "Six poses against the clock. Tilt your drone until the dot sits in the ring, then hold it there."
     },
     "gameStart": {
         "message": "Play"
@@ -431,14 +464,8 @@
     "gameStop": {
         "message": "Stop"
     },
-    "gameMove": {
-        "message": "Match the outline with your drone."
-    },
-    "gameHold": {
-        "message": "Hold still…"
-    },
     "gameDone": {
-        "message": "Five positions in {{seconds}} s."
+        "message": "Six poses in {{seconds}} s."
     },
     "exploreAxes": {
         "message": "Try each axis"
@@ -480,7 +507,7 @@
         "message": "Put it together"
     },
     "axisDemoHint": {
-        "message": "Drag the model or use the arrow keys. Pick up your drone to go back to live."
+        "message": "Drag the model or use the arrow keys. Pick up your drone and the model follows it again."
     },
     "axisRollMove": {
         "message": "Tip sideways"
@@ -491,30 +518,6 @@
     "axisYawMove": {
         "message": "Turn left or right"
     },
-    "gamePlaying": {
-        "message": "Copy the outline on the model."
-    },
-    "alignTry": {
-        "message": "Tip the nose of your drone down."
-    },
-    "alignFix": {
-        "message": "Tell Betaflight the board is turned 270° clockwise."
-    },
-    "alignRetry": {
-        "message": "Tip the nose down again."
-    },
-    "alignSetting": {
-        "message": "Betaflight setting"
-    },
-    "alignVerdict_waiting": {
-        "message": "Watch the model while you tip it."
-    },
-    "alignVerdict_sideways": {
-        "message": "The model tips sideways. Betaflight thinks forward is to the side."
-    },
-    "alignVerdict_forward": {
-        "message": "The model tips forward, just like your drone."
-    },
     "still_tilted": {
         "message": "Tilted. Put it on a flat table."
     },
@@ -522,7 +525,7 @@
         "message": "Moving. Let go and wait."
     },
     "still_holding": {
-        "message": "Hold still…"
+        "message": "Keep it still…"
     },
     "still_ready": {
         "message": "Flat and still."
@@ -537,13 +540,13 @@
         "message": "Calibrate again"
     },
     "escSpeed": {
-        "message": "Throttle the flight controller asks for"
+        "message": "Speed"
     },
     "escSwap": {
         "message": "Swap two wires"
     },
     "escVerdict_idle": {
-        "message": "Move the throttle or press One step to start."
+        "message": "Move the speed slider or press One step to start."
     },
     "escVerdict_cw": {
         "message": "The motor turns clockwise."
@@ -552,16 +555,16 @@
         "message": "The motor turns counter-clockwise."
     },
     "escVerdict_swapped": {
-        "message": "Two wires are swapped, so that's the other way round."
+        "message": "Two wires are swapped, so it turns the other way."
     },
     "sandboxHint_spin": {
-        "message": "Each propeller twists the frame the other way. Flip motors until two turn each way."
+        "message": "Each propeller twists the frame the opposite way to its own spin. Flip motors until two turn each way."
     },
     "sandboxHint_adjacent": {
-        "message": "Matching motors sit side by side. Put each matching pair on opposite corners."
+        "message": "Motors that turn the same way sit side by side. They belong on opposite corners."
     },
     "sandboxHint_mirrored": {
-        "message": "Right pattern, wrong way round: Betaflight expects M1 (back right) to turn clockwise. Flip all four."
+        "message": "Right pattern, wrong way round. Betaflight expects M1 (back right) to turn clockwise, so flip all four."
     },
     "twistLabel": {
         "message": "Twist on the frame"
@@ -570,16 +573,16 @@
         "message": "Balanced"
     },
     "twist_cw": {
-        "message": "The frame turns clockwise"
+        "message": "Clockwise"
     },
     "twist_ccw": {
-        "message": "The frame turns counter-clockwise"
+        "message": "Counter-clockwise"
     },
     "motorsFlipMotor": {
         "message": "Motor {{n}}, {{direction}}. Tap to flip."
     },
     "motorsOff": {
-        "message": "Motor test locked"
+        "message": "Motor test off"
     },
     "motorsOn": {
         "message": "Motor test on"
@@ -587,14 +590,11 @@
     "motorsUnlockFirst": {
         "message": "Switch the motor test on first."
     },
-    "meetListLabel": {
-        "message": "Parts to check"
-    },
     "meetProgress": {
         "message": "{{done}} of {{total}} checked"
     },
     "meetCheckLabel": {
-        "message": "Check on your drone"
+        "message": "Check it on your drone"
     },
     "meetLooksRight": {
         "message": "Looks right"
@@ -603,84 +603,237 @@
         "message": "Checked"
     },
     "meetNotRight": {
-        "message": "Not right? Ask a DroneTeam member before you go on."
+        "message": "Not right? Ask a DroneTeam member before you carry on."
     },
     "partFrameCheck": {
-        "message": "Hold the body and gently wiggle each arm. Nothing wobbles or creaks, and no screw is loose."
+        "message": "Hold the body and gently wiggle each arm. Nothing should wobble or creak, and no screw should be loose."
     },
     "partFcCheck": {
-        "message": "It sits flat in the middle of the frame and stays put when you push it gently. No loose wire touches its pads."
+        "message": "It sits flat in the middle of the frame and doesn't move when you push it gently. No loose wire is touching its pads."
     },
     "partPdbCheck": {
-        "message": "Red wires go to +, black to −. Every solder joint is shiny and smooth, and no bare wire touches another."
+        "message": "Red wires go to +, black to −. Every solder joint looks shiny and smooth, and no bare wire touches another."
     },
     "partEscCheck": {
-        "message": "Each ESC is fixed to its arm. Its power wires go to the power board, its signal wire to the flight controller."
+        "message": "Each ESC is fixed firmly to its arm. Follow its wires and check that the power wires go to the power board and the signal wire to the flight controller."
     },
     "partMotorCheck": {
-        "message": "Each motor is screwed on tight and turns freely by hand, without scraping or grinding."
+        "message": "Each motor is screwed on tight. Turn it by hand. It should spin freely, without scraping or grinding."
     },
     "partPropCheck": {
-        "message": "The propellers stay off for now. You fit them at the very end, matched to each motor's direction."
+        "message": "Leave the propellers off for now. They go on at the very end, each one matched to the way its motor spins."
     },
     "partReceiverCheck": {
-        "message": "It is fixed in place, and its antenna stays clear of where the propellers will turn."
+        "message": "It's fixed in place, and its antenna is clear of where the propellers will spin."
     },
     "partBatteryCheck": {
-        "message": "Keep it unplugged until the safety step. The pack is not swollen, dented or torn."
-    },
-    "alignTable": {
-        "message": "Put the drone flat on the table first. Saving restarts the board, then it levels itself again in its new direction."
+        "message": "Keep it unplugged until the safety step. Check that the pack isn't swollen, dented or torn."
     },
     "relevelTitle": {
-        "message": "Levelling again in the new direction"
+        "message": "Calibrating the level again for the new direction"
     },
     "escOff": {
         "message": "off"
     },
     "escMotorLabel": {
-        "message": "Motor seen from above: wire {{plus}} on battery plus, wire {{minus}} on minus."
+        "message": "Motor seen from above. Coil {{plus}} is S and coil {{minus}} is N."
     },
     "escNow": {
-        "message": "Step {{n}} of 6: current goes in through coil {{plus}} and out through coil {{minus}}. Coil {{off}} rests."
+        "message": "Step {{n}} of 6. Coil {{plus}} is S, coil {{minus}} is N and coil {{off}} has no current. The magnet turns its N towards {{plus}}."
     },
     "escStepOne": {
         "message": "One step"
     },
     "escHowTitle": {
-        "message": "How to read it"
+        "message": "How it works"
     },
     "escHow1Title": {
-        "message": "Three wires, three coils"
+        "message": "Current makes a magnet"
     },
     "escHow1Body": {
-        "message": "Each ESC wire runs to its own coil in the motor. The colours match: A, B and C."
+        "message": "With current flowing, a coil becomes a magnet. The side facing the middle turns N or S, depending on which way the current goes."
     },
     "escHow2Title": {
-        "message": "Plus, minus, off"
+        "message": "Opposites attract"
     },
     "escHow2Body": {
-        "message": "In every step the ESC switches one wire to battery plus and one to minus, and leaves the third off. The lines show each wire over time: up is plus, down is minus, the middle is off."
+        "message": "The magnet in the middle turns its N towards the S coil and its S towards the N coil."
     },
     "escHow3Title": {
-        "message": "The magnet follows the pull"
+        "message": "Round and round"
     },
     "escHow3Body": {
-        "message": "The two coils with current pull on the magnet in the middle. Each step moves plus and minus on by one, so the pull goes round and the magnet follows. Six steps make one turn."
-    },
-    "escHow4Title": {
-        "message": "Throttle sets the pace"
-    },
-    "escHow4Body": {
-        "message": "More throttle makes the ESC switch faster, so the motor spins faster. A real ESC switches thousands of times a second."
-    },
-    "escHow5Title": {
-        "message": "Swap two wires to reverse it"
-    },
-    "escHow5Body": {
-        "message": "The ESC always switches A, B, C in the same order. Swap two of the motor's wires and those two coils get each other's turn, so the pull, and the motor, go round the other way."
+        "message": "Each step moves one pole on to the next coil, so the magnet keeps chasing them. Swap two wires and the poles go round the other way, and so does the motor."
     },
     "escNextHint": {
-        "message": "Try the throttle and the wire swap to go on."
+        "message": "Try the speed slider and Swap two wires first."
+    },
+    "welcomeVirtualTitle": {
+        "message": "No drone with you?"
+    },
+    "welcomeVirtualHelp": {
+        "message": "Every step also works with a virtual DronoBox that you tilt and turn with the mouse."
+    },
+    "virtualTitle": {
+        "message": "Virtual drone"
+    },
+    "virtualOnTable": {
+        "message": "On the table"
+    },
+    "virtualInHand": {
+        "message": "In your hand"
+    },
+    "virtualPutDown": {
+        "message": "Put it down"
+    },
+    "virtualPadLabel": {
+        "message": "Virtual drone seen from above. Press towards a side to tip that side down. Drag the outer ring to turn it."
+    },
+    "virtualKeys": {
+        "message": "Arrow keys tilt, Q and E turn, Space puts it down"
+    },
+    "virtualNose": {
+        "message": "Nose"
+    },
+    "virtualRightSide": {
+        "message": "Right side"
+    },
+    "virtualTurned": {
+        "message": "Turned"
+    },
+    "virtualLevel": {
+        "message": "level"
+    },
+    "virtualDown": {
+        "message": "{{n}}° down"
+    },
+    "virtualUp": {
+        "message": "{{n}}° up"
+    },
+    "virtualNotTurned": {
+        "message": "not turned"
+    },
+    "virtualTurnRight": {
+        "message": "{{n}}° right"
+    },
+    "virtualTurnLeft": {
+        "message": "{{n}}° left"
+    },
+    "virtualHint_level": {
+        "message": "Put it down and leave it. It calibrates once it's been flat and still for two seconds."
+    },
+    "virtualHint_align": {
+        "message": "Press towards the nose to tip it down. Let go and it stays tipped while you try each setting."
+    },
+    "virtualHint_gyro": {
+        "message": "Tip it every way and drag the outer ring to turn it on the table."
+    },
+    "virtualHint_done": {
+        "message": "All done. Pick it up and play with it as long as you like."
+    },
+    "meetMapLabel": {
+        "message": "The eight parts and how they connect"
+    },
+    "meetMapPower": {
+        "message": "power"
+    },
+    "meetMapSignal": {
+        "message": "signal"
+    },
+    "meetPartOf": {
+        "message": "Part {{n}} of {{total}}"
+    },
+    "meetPrevious": {
+        "message": "Previous part"
+    },
+    "meetNext": {
+        "message": "Next part"
+    },
+    "meetAllChecked": {
+        "message": "All eight parts look right."
+    },
+    "partFrameLinks": {
+        "message": "The flight controller and power board sit in the middle of the body. Each arm carries a motor and its ESC."
+    },
+    "partFcLinks": {
+        "message": "Gets 5 V from the power board and your stick movements from the receiver. It sends a speed signal to each of the four ESCs."
+    },
+    "partPdbLinks": {
+        "message": "Power comes in from the battery and goes out to the four ESCs and the flight controller."
+    },
+    "partEscLinks": {
+        "message": "Power comes in from the power board and a speed signal from the flight controller. Three wires go out to its motor."
+    },
+    "partMotorLinks": {
+        "message": "Its three wires come from the ESC, and the propeller sits on top."
+    },
+    "partPropLinks": {
+        "message": "It sits on the motor and turns as fast as the motor does."
+    },
+    "partReceiverLinks": {
+        "message": "Passes your stick movements on to the flight controller over a single signal wire."
+    },
+    "partBatteryLinks": {
+        "message": "Plugs into the power board with its XT60 connector. Everything on the drone runs on it."
+    },
+    "escSpeedHint": {
+        "message": "A real ESC switches thousands of times a second."
+    },
+    "escOpposites": {
+        "message": "Opposites attract"
+    },
+    "escPoleN": {
+        "message": "N"
+    },
+    "escPoleS": {
+        "message": "S"
+    },
+    "gyroRateUnit": {
+        "message": "°/s"
+    },
+    "gyroTraceLabel": {
+        "message": "How fast the drone turned over the last few seconds"
+    },
+    "gyroStillHint": {
+        "message": "Now hold it still at an angle. The lines go flat, because the gyro feels turning, not tilt. Tap an axis to see that turn on the model."
+    },
+    "gyroAxesDone": {
+        "message": "{{done}} of {{total}} axes turned"
+    },
+    "gameRound": {
+        "message": "Round {{n}} of {{total}}"
+    },
+    "gameNose": {
+        "message": "Nose"
+    },
+    "gameHint_hold": {
+        "message": "Hold it there"
+    },
+    "gameHint_rightDown": {
+        "message": "Tip the right side down"
+    },
+    "gameHint_leftDown": {
+        "message": "Tip the left side down"
+    },
+    "gameHint_noseDown": {
+        "message": "Tip the nose down"
+    },
+    "gameHint_noseUp": {
+        "message": "Tip the nose up"
+    },
+    "gameBest": {
+        "message": "Best: {{seconds}} s"
+    },
+    "gameNewBest": {
+        "message": "New best!"
+    },
+    "spinSlide": {
+        "message": "Slide to spin M{{n}}"
+    },
+    "spinLetGo": {
+        "message": "Let go and it stops."
+    },
+    "motorsLeadVirtual": {
+        "message": "Spin each motor, watch which way it turns on the 3D model, then pick the answer."
     }
 }

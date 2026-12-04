@@ -1,32 +1,43 @@
 <template>
     <div class="motor-phases" :class="{ 'is-running': running }">
-        <svg class="motor-phases__motor" viewBox="-60 -60 120 120" role="img" :aria-label="motorLabel">
-            <circle r="46" class="motor-phases__stator" />
-            <g
-                v-for="coil in coils"
-                :key="coil.index"
-                :transform="`translate(${coil.x} ${coil.y}) rotate(${coil.rotate})`"
-                class="motor-phases__coil"
-                :class="[`is-wire-${coil.wire}`, `is-${coil.state}`]"
-            >
-                <rect x="-11" y="-8" width="22" height="16" rx="4" />
-            </g>
-            <text
-                v-for="coil in coils"
-                :key="`l${coil.index}`"
-                :x="coil.lx"
-                :y="coil.ly"
-                class="motor-phases__coil-label"
-                :class="`is-wire-${coil.wire}`"
-            >
-                {{ WIRE_NAMES[coil.wire] }}
-            </text>
-            <g class="motor-phases__rotor" :style="{ transform: `rotate(${needle}deg)` }">
-                <rect x="0" y="-5" width="24" height="10" rx="2" class="is-north" />
-                <rect x="-24" y="-5" width="24" height="10" rx="2" class="is-south" />
-            </g>
-            <circle r="3" class="motor-phases__hub" />
-        </svg>
+        <figure class="motor-phases__figure">
+            <svg class="motor-phases__motor" viewBox="-74 -74 148 148" role="img" :aria-label="motorLabel">
+                <circle r="56" class="motor-phases__stator" />
+                <!-- Each coil is drawn pointing up, then turned into place; its labels turn back upright. -->
+                <g
+                    v-for="coil in coils"
+                    :key="coil.index"
+                    :transform="`rotate(${coil.rotate})`"
+                    class="motor-phases__coil"
+                    :class="[`is-wire-${coil.wire}`, `is-${coil.state}`]"
+                >
+                    <rect x="-9" y="-53" width="18" height="17" rx="3" class="motor-phases__winding" />
+                    <rect x="-13" y="-36" width="26" height="9" rx="2.5" class="motor-phases__face" />
+                    <text y="-28.6" class="motor-phases__pole" :transform="`rotate(${-coil.rotate} 0 -31.5)`">
+                        {{ coil.pole }}
+                    </text>
+                    <text y="-62" class="motor-phases__coil-label" :transform="`rotate(${-coil.rotate} 0 -65.5)`">
+                        {{ WIRE_NAMES[coil.wire] }}
+                    </text>
+                </g>
+                <g class="motor-phases__rotor" :style="{ transform: `rotate(${needle}deg)` }">
+                    <rect x="0" y="-7.5" width="23" height="15" rx="3" class="is-north" />
+                    <rect x="-23" y="-7.5" width="23" height="15" rx="3" class="is-south" />
+                    <text x="12" y="3.6" class="motor-phases__magnet" :transform="`rotate(${-needle} 12 0)`">
+                        {{ POLE_N }}
+                    </text>
+                    <text x="-12" y="3.6" class="motor-phases__magnet" :transform="`rotate(${-needle} -12 0)`">
+                        {{ POLE_S }}
+                    </text>
+                </g>
+                <circle r="2.5" class="motor-phases__hub" />
+            </svg>
+            <figcaption class="motor-phases__legend">
+                <span class="is-north">{{ POLE_N }}</span>
+                <span class="is-south">{{ POLE_S }}</span>
+                {{ $t("dronobox:escOpposites") }}
+            </figcaption>
+        </figure>
         <div class="motor-phases__traces">
             <div v-for="(row, wire) in traces" :key="wire" class="motor-phases__row" :class="`is-wire-${wire}`">
                 <span class="motor-phases__wire">{{ WIRE_NAMES[wire] }}</span>
@@ -57,6 +68,8 @@ const props = defineProps<{
 }>();
 
 const WIRE_NAMES = ["A", "B", "C"] as const;
+const POLE_N = i18n.getMessage("dronobox:escPoleN");
+const POLE_S = i18n.getMessage("dronobox:escPoleS");
 const levels = computed(() => commutationStep(props.step));
 const column = computed(() => ((props.step % 12) + 12) % 12);
 
@@ -66,25 +79,26 @@ function levelText(level: number): string {
     return i18n.getMessage("dronobox:escOff");
 }
 
-function stateOf(level: number): string {
+function stateOf(level: number): "plus" | "minus" | "off" {
     if (level > 0) return "plus";
     if (level < 0) return "minus";
     return "off";
 }
 
-// Seen from above with y pointing down on screen, so a counter-clockwise angle is negated.
+// The magnet's N end points along the pull, towards the coil on plus. So the plus coil's face
+// must be S (it attracts N) and the minus coil's face N (it attracts the magnet's S end).
+const POLE_FOR_STATE = { plus: POLE_S, minus: POLE_N, off: "" } as const;
+
 const coils = computed(() =>
     [0, 1, 2].map((index) => {
-        const angle = (coilAngle(index, props.direction) * Math.PI) / 180;
         const wire = wireForCoil(index, props.swapped);
+        const state = stateOf(levels.value[wire]);
         return {
             index,
             wire,
-            state: stateOf(levels.value[wire]),
-            x: 36 * Math.cos(angle),
-            y: -36 * Math.sin(angle),
-            lx: 55 * Math.cos(angle),
-            ly: -55 * Math.sin(angle) + 3.5,
+            state,
+            pole: POLE_FOR_STATE[state],
+            // SVG turns clockwise from straight up; coil angles count counter-clockwise from the right.
             rotate: 90 - coilAngle(index, props.direction),
         };
     }),
@@ -126,7 +140,7 @@ const motorLabel = computed(() =>
 <style lang="less">
 .motor-phases {
     display: grid;
-    grid-template-columns: 9.5rem minmax(0, 1fr);
+    grid-template-columns: 12.5rem minmax(0, 1fr);
     align-items: center;
     gap: 1.25rem;
 
@@ -140,6 +154,11 @@ const motorLabel = computed(() =>
         --wire: var(--dronobox-wire-c);
     }
 
+    &__figure {
+        display: grid;
+        gap: 0.5rem;
+        margin: 0;
+    }
     &__motor {
         width: 100%;
         overflow: visible;
@@ -147,24 +166,50 @@ const motorLabel = computed(() =>
     &__stator {
         fill: none;
         stroke: var(--dronobox-line-strong);
-        stroke-width: 7;
+        stroke-width: 6;
     }
-    &__coil rect {
+
+    // A coil: its winding shows which wire feeds it and whether current flows; its face, towards
+    // the magnet, shows which pole the current makes.
+    &__winding {
+        fill: transparent;
         stroke: var(--wire);
         stroke-width: 1.5;
-        transition:
-            fill 0.18s var(--dronobox-ease-soft),
-            opacity 0.18s var(--dronobox-ease-soft);
+        transition: fill 0.18s var(--dronobox-ease-soft);
     }
-    &__coil.is-plus rect {
-        fill: var(--wire);
+    &__face {
+        fill: var(--dronobox-panel-raised);
+        stroke: var(--dronobox-line-strong);
+        stroke-width: 1;
+        transition: fill 0.18s var(--dronobox-ease-soft);
     }
-    &__coil.is-minus rect {
-        fill: color-mix(in srgb, var(--wire) 40%, transparent);
+    &__coil.is-plus,
+    &__coil.is-minus {
+        .motor-phases__winding {
+            fill: var(--wire);
+        }
     }
-    &__coil.is-off rect {
-        fill: transparent;
-        opacity: 0.45;
+    &__coil.is-plus .motor-phases__face {
+        fill: var(--dronobox-pole-s);
+        stroke: none;
+    }
+    &__coil.is-minus .motor-phases__face {
+        fill: var(--dronobox-pole-n);
+        stroke: none;
+    }
+    &__coil.is-off {
+        opacity: 0.5;
+    }
+    &__pole,
+    &__magnet {
+        font-family: var(--dronobox-font-mono);
+        font-size: 8px;
+        font-weight: 700;
+        text-anchor: middle;
+        fill: var(--dronobox-on-accent);
+    }
+    &__magnet {
+        font-size: 9px;
     }
     &__coil-label {
         font-family: var(--dronobox-font-mono);
@@ -179,14 +224,42 @@ const motorLabel = computed(() =>
         transition: transform 0.35s var(--dronobox-ease-out);
 
         .is-north {
-            fill: var(--dronobox-ink);
+            fill: var(--dronobox-pole-n);
         }
         .is-south {
-            fill: var(--dronobox-line-strong);
+            fill: var(--dronobox-pole-s);
         }
     }
     &__hub {
         fill: var(--dronobox-bg-0);
+    }
+
+    &__legend {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        font-size: 0.75rem;
+        color: var(--dronobox-ink-soft);
+
+        span {
+            display: grid;
+            place-items: center;
+            width: 1.1rem;
+            height: 1.1rem;
+            border-radius: 0.3rem;
+            font-family: var(--dronobox-font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--dronobox-on-accent);
+        }
+        .is-north {
+            background: var(--dronobox-pole-n);
+        }
+        .is-south {
+            margin-right: 0.2rem;
+            background: var(--dronobox-pole-s);
+        }
     }
 
     &__traces {
@@ -244,11 +317,17 @@ const motorLabel = computed(() =>
         text-align: right;
     }
 
-    @media (max-width: 420px) {
+    @media (prefers-reduced-motion: reduce) {
+        &__rotor {
+            transition: none;
+        }
+    }
+
+    @media (max-width: 520px) {
         grid-template-columns: 1fr;
 
-        &__motor {
-            max-width: 10rem;
+        &__figure {
+            max-width: 13rem;
             justify-self: center;
         }
     }
