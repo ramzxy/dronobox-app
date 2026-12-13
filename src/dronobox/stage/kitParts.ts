@@ -119,7 +119,7 @@ function spokedCap(outer: number, inner: number, spokes: number, depth: number):
     return geometry;
 }
 
-export function createMotor(): MotorRig {
+export function createMotor(withNut = true): MotorRig {
     const group = new THREE.Group();
     const anodised = surface(KIT_COLOURS.base, 0.38, 0.75);
     const bellMaterial = surface(KIT_COLOURS.bell, 0.32, 0.7);
@@ -182,6 +182,7 @@ export function createMotor(): MotorRig {
     rotor.add(shaft);
     const nut = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 5, 6), surface(KIT_COLOURS.nut, 0.3, 0.8));
     nut.position.y = 32;
+    nut.visible = withNut;
     rotor.add(nut);
 
     const propMount = new THREE.Group();
@@ -327,7 +328,7 @@ export function createPropBlur(): THREE.Mesh {
 export const ESC_MOUNT = { x: -74.4, top: 16.8, z: -74.4 };
 
 /** ESC laid along +x (motor end at +x), centred on its own origin. */
-export function createEsc(shrinkMaterial: THREE.Material): THREE.Group {
+export function createEsc(shrinkMaterial: THREE.Material, includeLeads = true): THREE.Group {
     const group = new THREE.Group();
     const pcb = new THREE.Mesh(new THREE.BoxGeometry(24, 1, 11.5), surface(KIT_COLOURS.pcbBlack, 0.45, 0.2));
     pcb.position.y = -0.8;
@@ -347,6 +348,16 @@ export function createEsc(shrinkMaterial: THREE.Material): THREE.Group {
     group.add(pads);
     const shrink = new THREE.Mesh(new RoundedBoxGeometry(27, 5, 13.4, 3, 2.2), shrinkMaterial);
     group.add(shrink);
+    if (!includeLeads) {
+        // Figure 4 shows the component side facing out, with a short sleeve at the motor end.
+        const back = new THREE.Mesh(new THREE.BoxGeometry(16, 1.3, 11.5), shrinkMaterial);
+        back.position.set(-4, -1.95, 0);
+        group.add(back);
+        shrink.scale.x = 0.35;
+        shrink.position.x = 8.5;
+        group.rotation.x = Math.PI;
+        return group;
+    }
     // Power leads leave the inner end towards the body; the PDB end is out of view.
     const red = surface(KIT_COLOURS.wireRed, 0.55);
     const black = surface(KIT_COLOURS.wireBlack, 0.55);

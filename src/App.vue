@@ -4,17 +4,12 @@
             <div id="background" v-if="isMobileSidebarOpen" aria-hidden="true" @click="isRevealed = false"></div>
             <div id="side_menu_swipe"></div>
             <div v-if="isLandingTab" class="mobile-topbar" :class="{ 'mobile-topbar--hidden': topbarHidden }">
-                <div class="mobile-topbar__logo" :title="logoTooltip" aria-hidden="true"></div>
+                <DronoBoxLogo class="mobile-topbar__logo" :title="logoTooltip" />
             </div>
             <UserSession is-compact class="floating-account" />
             <div id="tab-content-container" :class="{ 'has-mobile-topbar': isLandingTab }">
                 <div class="tab_container" :class="{ reveal: isMobileSidebarOpen }">
-                    <DronoBoxLogo
-                        :configurator-version="appInfo.displayVersion"
-                        :firmware-version="fcStore.config.flightControllerVersion"
-                        :firmware-id="fcStore.config.flightControllerIdentifier"
-                        :hardware-id="fcStore.config.hardwareName"
-                    />
+                    <DronoBoxLogo class="sidebar-logo" :title="logoTooltip" />
                     <Teleport to=".floating-connect" :disabled="!useFloatingChrome">
                         <ConnectButton />
                     </Teleport>
@@ -195,7 +190,7 @@ watch(isLandingTab, (isLanding) => {
 });
 
 const logoTooltip = computed(() => {
-    const lines = [`${i18n.getMessage("versionLabelConfigurator")}: ${appInfo.displayVersion}`];
+    const lines = [`${i18n.getMessage("dronobox:logoBasedOn")} ${appInfo.displayVersion}`];
     const cfg = fcStore.config ?? {};
     if (cfg.flightControllerVersion && cfg.flightControllerIdentifier) {
         lines.push(
@@ -334,16 +329,16 @@ watch(
     transform: translateY(-100%);
 }
 .mobile-topbar__logo {
-    flex: 1;
-    min-width: 0;
-    height: 2.5rem;
-    background-image: url(./images/bf_logo_white.svg);
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: auto 100%;
+    margin-inline: auto;
+    --team-logo-height: 2rem;
 }
-.dark .mobile-topbar__logo {
-    background-image: url(./images/bf_logo_black.svg);
+.tab_container .sidebar-logo {
+    margin: 0 auto 1rem;
+    --team-logo-height: 2.65rem;
+    @media (max-width: 1055px) {
+        aspect-ratio: 89 / 62.25;
+        height: 1.65rem;
+    }
 }
 body.mobile-app-shell {
     @media all and (max-width: 575px), all and (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {

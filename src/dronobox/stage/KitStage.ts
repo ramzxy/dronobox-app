@@ -20,6 +20,8 @@
  */
 
 import * as THREE from "three";
+import { circuitBoard } from "./assemblyHardware";
+import { AssemblyRig, buildCamera, type BuildView, type BuildPin } from "./AssemblyRig";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { DRONOBOX_KIT, type SpinDirection } from "@/dronobox/kit";
 import type { KitGeometries } from "./kitMesh";
@@ -69,6 +71,7 @@ export interface AxisDemo {
 }
 
 export interface StageInput {
+    build: BuildView | null;
     axisDemo: AxisDemo | null;
     assembly: number;
     shot: ShotName;
@@ -392,6 +395,8 @@ export class KitStage {
     readonly renderer: THREE.WebGLRenderer;
     private readonly scene = new THREE.Scene();
     private readonly environmentTarget: THREE.WebGLRenderTarget;
+    private rig?: AssemblyRig;
+    private readonly key = new THREE.DirectionalLight(0xfff4e3, 2.4);
     private readonly camera = new THREE.PerspectiveCamera(32, 1, 5, 6000);
     private readonly clock = new THREE.Clock();
     private running = false;
@@ -454,6 +459,7 @@ export class KitStage {
 
     private input: StageInput = {
         shot: "hero",
+        build: null,
         axisDemo: null,
         assembly: 1,
         attitude: { roll: 0, pitch: 0, heading: 0 },
@@ -519,11 +525,14 @@ export class KitStage {
     private disposed = false;
     private readonly projected = new THREE.Vector3();
 
+    private waitingForCamera = false;
+    onBuildFramed: ((id: BuildView["id"]) => void) | null = null;
+    onBuildPins: ((pins: BuildPin[]) => void) | null = null;
     onAnchors: ((anchors: LabelAnchor[]) => void) | null = null;
 
     constructor(
         private readonly canvas: HTMLCanvasElement,
-        geometries: KitGeometries,
+        private readonly geometries: KitGeometries,
     ) {
         this.sharedGeometries = new Set(Object.values(geometries));
         this.renderer = new THREE.WebGLRenderer({
@@ -535,7 +544,8 @@ export class KitStage {
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.05;
+        this.renderer.toneMappingExposure = 0.94;
+        this.scene.environmentIntensity = 0.46;
         this.renderer.setClearColor(0x000000, 0);
 
         const pmrem = new THREE.PMREMGenerator(this.renderer);
@@ -545,11 +555,24 @@ export class KitStage {
         room.dispose();
         pmrem.dispose();
 
-        const key = new THREE.DirectionalLight(0xffffff, 1.6);
-        key.position.set(300, 600, 250);
-        const rim = new THREE.DirectionalLight(0x9cc7ff, 1.1);
-        rim.position.set(-400, 200, -500);
-        this.scene.add(key, rim, new THREE.HemisphereLight(0xdfe9ff, 0x0b1a33, 0.5));
+        const key = this.key;
+        key.position.set(-260, 510, 325);
+        if (this.renderer.shadowMap) {
+            this.renderer.shadowMap.enabled = true;
+            this.renderer.shadowMap.type = THREE.PCFShadowMap;
+            key.castShadow = true;
+            key.shadow.mapSize.set(1024, 1024);
+            Object.assign(key.shadow.camera, { left: -285, right: 285, bottom: -285, top: 285, near: 250, far: 1100 });
+            key.shadow.camera.updateProjectionMatrix();
+            key.shadow.normalBias = 0.34;
+            key.shadow.bias = -0.00016;
+            key.shadow.radius = 2;
+        }
+        const rim = new THREE.DirectionalLight(0x8dbdff, 2.25);
+        rim.position.set(400, 150, -500);
+        const bounce = new THREE.DirectionalLight(0xb4dcff, 1.05);
+        bounce.position.set(100, -330, 220);
+        this.scene.add(key, rim, bounce, new THREE.HemisphereLight(0xdfe9ff, 0x0b1a33, 0.5));
 
         this.scene.add(this.yawGroup);
         this.yawGroup.add(this.lift);
@@ -563,6 +586,11 @@ export class KitStage {
         this.buildFrame(geometries);
         this.buildMotors(geometries);
         this.buildElectronics();
+        this.tiltGroup.traverse((obj) => {
+            if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
+                obj.castShadow = obj.receiveShadow = true;
+            }
+        });
         this.buildOverlays();
         this.buildShadow();
         this.scene.add(this.axisGuide.group, this.axisShaft);
@@ -626,7 +654,8 @@ export class KitStage {
         this.parts.lid.push(this.lidGroup);
 
         this.fcGroup = new THREE.Group();
-        const fc = new THREE.Mesh(g.fc, this.partMaterial("fc", KIT_COLOURS.pcbBlack, 0.45, 0.2));
+        const fc = circuitBoard(g.fc, 19.5);
+        this.materials.set("fc", [fc.material]);
         const screws = new THREE.Mesh(g.screws, surface(KIT_COLOURS.steel, 0.3, 1));
         this.fcGroup.add(fc, screws);
         this.tiltGroup.add(this.fcGroup);
@@ -634,7 +663,9 @@ export class KitStage {
         this.anchor("fc", this.fcGroup, 20, 22, -6);
 
         const pdbGroup = new THREE.Group();
-        pdbGroup.add(new THREE.Mesh(g.pdb, this.partMaterial("pdb", KIT_COLOURS.pcbBlue, 0.45, 0.2)));
+        const pdb = circuitBoard(g.pdb, 8);
+        this.materials.set("pdb", [pdb.material]);
+        pdbGroup.add(pdb);
         pdbGroup.add(new THREE.Mesh(g.standoffs, surface(KIT_COLOURS.tpuBlack, 0.7)));
         this.tiltGroup.add(pdbGroup);
         this.parts.pdb.push(pdbGroup);
@@ -881,6 +912,17 @@ export class KitStage {
         // Attitude arrives 20 times a second with sensor noise; a drone lying still on the table
         // should not keep the GPU busy.
         if (inputChanged(previous, this.input)) this.wake();
+        if (this.input.build && !this.rig) {
+            this.rig = new AssemblyRig(this.geometries);
+            this.scene.add(this.rig.root);
+        }
+        if (
+            previous.build?.id !== this.input.build?.id ||
+            previous.build?.angle !== this.input.build?.angle ||
+            previous.build?.circuit !== this.input.build?.circuit
+        ) {
+            this.resetView();
+        }
         if (input.shot && input.shot !== previousShot) {
             // A new lesson starts from a level, untilted drone facing the camera's way.
             this.headingZero = null;
@@ -999,6 +1041,7 @@ export class KitStage {
     }
 
     resetView(): void {
+        this.waitingForCamera = !!this.input.build;
         this.wake();
         this.orbitAzimuth = this.orbitElevation = 0;
         this.orbitZoom = 1;
@@ -1063,6 +1106,7 @@ export class KitStage {
         const textures = new Set<THREE.Texture>();
         this.scene.traverse((o) => {
             if (o instanceof THREE.Mesh) {
+                if (o instanceof THREE.InstancedMesh) o.dispose();
                 if (!this.sharedGeometries.has(o.geometry)) geometries.add(o.geometry);
                 for (const material of Array.isArray(o.material) ? o.material : [o.material]) {
                     materials.add(material);
@@ -1074,6 +1118,7 @@ export class KitStage {
         geometries.forEach((geometry) => geometry.dispose());
         materials.forEach((material) => material.dispose());
         textures.forEach((texture) => texture.dispose());
+        this.key.shadow.dispose();
         this.environmentTarget.dispose();
         this.renderer.dispose();
     }
@@ -1082,7 +1127,11 @@ export class KitStage {
 
     private frame(dt: number): void {
         if (!this.reducedMotion) this.time += dt;
-        const shot = SHOTS[this.input.shot];
+        const build = this.input.build;
+        if (build && this.rig) this.rig.pose(build.id, build.spread, build.circuit);
+        const shot = build
+            ? { ...SHOTS.hero, ...buildCamera(build, this.camera.aspect, this.rig?.guide.shot) }
+            : SHOTS[this.input.shot];
 
         // A flick keeps turning for a moment after the finger lets go.
         if (!this.dragging && !this.reducedMotion) {
@@ -1110,7 +1159,7 @@ export class KitStage {
                 shot.orbit.distance,
             );
         }
-        const elevation = THREE.MathUtils.clamp(baseElevation + this.orbitElevation, -8, 88);
+        const elevation = THREE.MathUtils.clamp(baseElevation + this.orbitElevation, build ? -88 : -8, 88);
         this.orbitElevation = elevation - baseElevation;
         distance *= this.orbitZoom;
         orbitPosition(
@@ -1121,7 +1170,15 @@ export class KitStage {
             },
             this.cameraPos,
         );
-        const smooth = this.reducedMotion ? 0.001 : this.dragging ? 0.08 : 0.48;
+        const smooth = this.reducedMotion
+            ? 0.001
+            : this.dragging
+              ? 0.08
+              : build
+                ? this.rig?.guide.shot
+                    ? 0.16
+                    : 0.26
+                : 0.48;
         this.camera.position.set(
             smoothDamp(this.camera.position.x, this.cameraPos.x, this.spring("cx"), smooth, dt),
             smoothDamp(this.camera.position.y, this.cameraPos.y, this.spring("cy"), smooth, dt),
@@ -1136,14 +1193,33 @@ export class KitStage {
         this.camera.userData.look = look;
         this.camera.lookAt(look);
 
-        this.updateExplode(shot, dt);
-        this.updateMotion(shot, dt);
-        this.updateMotors(shot, dt);
-        this.updateOverlays(shot, dt);
-        this.updateHighlight(dt);
+        this.yawGroup.visible = !build;
+        if (this.rig) this.rig.root.visible = !!build;
+        this.shadow.visible = !build || ["Overview", "Done", "Gather", "Four"].includes(build.id);
+        if (build && this.rig) {
+            for (const marker of this.rig.guide.markers) marker.quaternion.copy(this.camera.quaternion);
+            this.gravity.visible = false;
+        } else {
+            this.updateExplode(shot, dt);
+            this.updateMotion(shot, dt);
+            this.updateMotors(shot, dt);
+            this.updateOverlays(shot, dt);
+            this.updateHighlight(dt);
+        }
 
         this.renderer.render(this.scene, this.camera);
-        this.emitAnchors();
+        if (build && this.rig) {
+            // Start the step from the first rendered close-up, even if loading the mesh took a while.
+            if (
+                this.waitingForCamera &&
+                this.camera.position.distanceTo(this.cameraPos) < distance * 0.015 &&
+                look.distanceTo(this.cameraTarget) < distance * 0.01
+            ) {
+                this.waitingForCamera = false;
+                this.onBuildFramed?.(build.id);
+            }
+            this.onBuildPins?.(this.rig.pins(build.id, this.camera, this.canvas.clientWidth, this.canvas.clientHeight));
+        } else this.emitAnchors();
     }
 
     private updateExplode(shot: Shot, dt: number): void {
@@ -1577,7 +1653,7 @@ export class KitStage {
         if (!this.onAnchors) {
             return;
         }
-        const show = (this.overlayOpacity.get("labels") ?? 0) > 0.5 && this.input.assembly > 0.65;
+        const show = !this.input.build && (this.overlayOpacity.get("labels") ?? 0) > 0.5 && this.input.assembly > 0.65;
         const width = this.renderer.domElement.clientWidth;
         const height = this.renderer.domElement.clientHeight;
         const anchors: LabelAnchor[] = [];

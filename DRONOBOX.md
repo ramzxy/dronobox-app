@@ -6,7 +6,9 @@ Betaflight is GPL-3.0-or-later and so is this fork. The files listed below were 
 
 ## What participants see
 
-- A welcome page with the 3D DronoBox and its own Connect button (Betaflight's sidebar, status bar, sponsors and community links are hidden while the workshop lock is on).
+- **Overview** opens the exploded DronoBox V2 model. Pick a chapter on the model or in the list. **Assembly** resumes the most recent step in this tab. Choose **Setup** to connect an assembled kit or use the virtual drone.
+- **Assembly** follows DroneTeam 8.0’s *The Drone Bible* (updated screw list) through 21 steps. Each moving step plays once after the camera settles on the part. Matching fasteners move together. Mint rings mark their seats. The camera follows cable pairs on each side and shows the first arm up close before pulling back for the other three. Pause, scrub or replay to inspect a movement. Use the arrows below the slider to jump between actions. Reduced motion keeps playback manual. The four-arm check and final inspection stay still. On step 21, pick Power, Signal or Motor to see just those wires through the frame. Pick Frame to put the lid back on. Drag to orbit and use the view buttons to look above or below the kit. The 27 original photos retain the manual’s figure numbers and page references, including the jump from Figure 26 to 29. They are included in the offline cache.
+- **Review assembly** in Parts returns to the guide without clearing lesson progress. The guide stores only a step ID in session storage. It never writes to the controller or completes a hardware check.
 - After connecting, eight lessons, mirroring the DronoBox V2 manual ("Drone Bible") and the 2026 workshop deck:
     1. **Parts**: a diagram of the eight parts drawn as the system they form (power from the battery through the power board and ESCs to the motors, signals from the receiver through the flight controller to the ESCs, the frame around it all) is also the checklist. Picking a part, in the diagram or on the model, colours it amber on the 3D model while the rest of the kit goes dark, flies the camera to it (to the nearest of the four motors, props or ESCs; the lid fades for the boards inside), lights the lines it sits on in the diagram, and shows a card in a fixed place under the diagram: what the part does, how it connects, and what to check on the participant's own build. **Looks right** ticks it and moves on to the next part. The checks are short on purpose: the assembly manual covers the detail.
     2. **Level**: a bubble level. Once the drone has been flat and still for two seconds, the accelerometer calibrates by itself. This comes first because lying still also lets the gyroscope finish zeroing itself after power-up; until it has, the model trails behind the real drone.
@@ -21,7 +23,7 @@ Betaflight is GPL-3.0-or-later and so is this fork. The files listed below were 
 - The 3D view can be dragged in any direction and zoomed with the scroll wheel on every step.
 - There is no radio lesson: the workshop does not connect a transmitter.
 - English and Dutch.
-- **Use a virtual drone** on the welcome page runs every lesson without a kit (see below).
+- **Use a virtual drone** in Setup runs every lesson without a kit (see below).
 
 Progress lives in `sessionStorage`, so it survives the reboot after saving, but the next group on the same laptop starts fresh once the browser is closed. If the connection drops mid-flow, the welcome page says which step to carry on from.
 
@@ -36,6 +38,10 @@ python tools/dronobox/build_kit_mesh.py DronoBoxV2.step src/public/dronobox/dron
 
 Motors, propellers, ESCs, receiver and battery are not in the STEP; they are modelled in `src/dronobox/stage/kitParts.ts` to their datasheet sizes (X2807 motor with spoked bell, MR 8045 props with their real pitch twist, LittleBee 20A in heat shrink, RP2 receiver, Turnigy 3S 2200 with strap, XT60 and balance lead).
 
+### Assembly model
+
+`src/dronobox/assembly.ts` maps each step to a chapter, parts list and figures. `assemblyMotion.ts` defines the action order and timing. The playhead, camera, parts and destination ring share that timeline, including when you scrub backwards. The English and Dutch copy lives in the DronoBox locale files. `AssemblyRig.ts` uses the CAD frame plus procedural hardware from `assemblyHardware.ts`. Screw lengths, thread profiles, pin positions and wire bends are illustrative. Use the photos for the wiring and verify the markings on the physical kit. Figure 12 and the body text disagree on the large connector name, so the guide follows the body text and identifies the largest yellow plug as XT60. Figure 23 demonstrates screw placement with the cable on the wrong side, as the manual notes.
+
 ## Interactive teaching and rendering
 
 - **Parts:** an assembly slider lets the learner pull the kit apart and put it back together. Choosing a part opens the assembly again and moves the camera to it.
@@ -47,7 +53,7 @@ Motors, propellers, ESCs, receiver and battery are not in the STEP; they are mod
 
 ## Instructor mode
 
-**Instructor mode** link on the welcome page, or the graduation-cap button in the lesson header; PIN `0063` (set in `src/dronobox/kit.ts`). This shows every Betaflight tab, the search and the login, and adds **Instructor tools**:
+**Instructor mode** link on the welcome page, or the graduation-cap button in the lesson header; PIN `2000` (set in `src/dronobox/kit.ts`). This shows every Betaflight tab, the search and the login, and adds **Instructor tools**:
 
 - Reset this group's progress.
 - Reset kit to the DronoBox baseline: runs a CLI batch and saves. **Empty until someone pastes a working kit's `diff all` into `baselineCli`.** Needs firmware 4.5.4 or newer.
@@ -58,7 +64,7 @@ In a dev build (`npm run dev`) every step can be opened or skipped without the P
 
 ## Virtual drone
 
-**Use a virtual drone** on the welcome page connects Betaflight's built-in virtual flight controller. On its own that only fills in a static configuration, so `src/stores/dronoboxVirtual.ts` answers for the sensors the lessons read, like a fresh kit would:
+**Use a virtual drone** in Setup connects Betaflight's built-in virtual flight controller. On its own that only fills in a static configuration, so `src/stores/dronoboxVirtual.ts` answers for the sensors the lessons read, like a fresh kit would:
 
 - The attitude follows how the drone is held in the **Virtual drone** panel over the 3D view (`VirtualDroneDock.vue`): press towards a side to tip that side down, drag the outer ring to turn it, or use the arrow keys, Q/E and Space. Let go near flat and it settles on the table, perfectly still; tilted further, it stays "in your hand" with a slight shake.
 - The flight controller sits turned 270° in the body and the alignment starts at Default, so tipping the nose down reads as a roll until CW 270° is saved. Saving goes through Betaflight's virtual reboot (disconnect and reconnect).
@@ -101,7 +107,7 @@ Changed upstream files (kept small to make rebasing easy):
 - `src/js/vue_tab_registry.ts`, `src/stores/navigation.ts`: register and allow the tab.
 - `src/js/localization.ts`: `dronobox` namespace.
 - `src/js/main.ts`: apply first-run defaults.
-- `src/App.vue`, `src/index.html`: DronoBox name and logo, full-window mode while locked.
+- `src/App.vue`, `src/index.html`: DroneTeam Twente branding and full-window mode while locked. The header uses the team’s vector logo in `src/images/droneteam-twente.svg`. Compact screens and the icons in `src/images/pwa` use its emblem.
 - `vite.config.js`: Vercel commit fallback, cache the kit mesh for offline use.
 
 ## Not done yet
@@ -113,7 +119,7 @@ Changed upstream files (kept small to make rebasing easy):
 - The re-level after setting the direction ran only against the virtual flight controller. On a real board, check that the second calibration finishes after the reboot and that angle mode holds level.
 - The parts checks are generic; align their wording with the assembly manual once it is final.
 - `baselineCli` is empty.
-- Remaining Betaflight branding: PWA icons (`src/images/pwa`), favicon, the sponsor tile on the firmware flasher (instructor-only).
+- The instructor tools retain Betaflight community links, attribution and sponsor tiles.
 - Dutch strings need a read-through by a native speaker.
 
 ## Run

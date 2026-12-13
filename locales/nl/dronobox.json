@@ -42,13 +42,13 @@
         "message": "De gyroscoop"
     },
     "gyroLead": {
-        "message": "Een gyroscoop voelt hoe snel de drone draait, in graden per seconde. Pak hem op, draai hem alle kanten op en kijk hoe de lijnen uitslaan."
+        "message": "Pak je drone op en kantel hem opzij. Kijk wat de lijn voor roll doet. De gyroscoop meet hoe snel de drone draait, in graden per seconde."
     },
     "gyroWhy": {
-        "message": "Als de drone begint te kantelen, voelt de gyro dat meteen en laat de flight controller de motoren aan de lage kant harder draaien om hem op te vangen. Dat doet hij duizenden keren per seconde."
+        "message": "Zodra de drone kantelt, meet de gyroscoop die beweging. De flight controller laat de motoren aan de lage kant sneller draaien om de drone weer recht te krijgen. Hij controleert de metingen duizenden keren per seconde."
     },
     "gyroWaiting": {
-        "message": "Draai alle drie de assen om verder te gaan"
+        "message": "Draai de drone om alle drie de assen om verder te gaan"
     },
     "gyroConfirm": {
         "message": "Gyroscoop gecontroleerd"
@@ -57,10 +57,10 @@
         "message": "Welke kant is voor?"
     },
     "alignLead": {
-        "message": "Betaflight gaat ervan uit dat de pijl die op de flight controller staat naar de neus wijst. Draai de gele pijl dezelfde kant op als de pijl op het bord zelf (wit op het 3D-model) en kantel dan de neus omlaag om het te testen."
+        "message": "Betaflight gaat ervan uit dat de pijl op de flight controller naar de neus wijst. Draai de gele pijl in dezelfde richting als de pijl op je bord. Op het model is die wit. Kantel daarna de neus omlaag."
     },
     "alignDialLabel": {
-        "message": "Bord met de klok mee gedraaid"
+        "message": "Draaihoek rechtsom"
     },
     "alignNose": {
         "message": "Neus"
@@ -87,10 +87,10 @@
         "message": "Kantel de neus omlaag en kijk naar het model."
     },
     "alignVerdict_wrongTip": {
-        "message": "Dat is niet de neus die omlaag gaat. Kantel de neus naar de tafel."
+        "message": "Probeer het nog eens. Kantel de neus naar de tafel."
     },
     "alignVerdict_forward": {
-        "message": "Het model kantelt ook voorover. Dit is hem."
+        "message": "Het model kantelt ook voorover. Dit is de juiste instelling."
     },
     "alignVerdict_right": {
         "message": "Het model kantelt op zijn rechterkant. Probeer een andere instelling."
@@ -105,31 +105,31 @@
         "message": "{{setting}} opslaan"
     },
     "alignSaveHint": {
-        "message": "Leg hem eerst plat op tafel. Bij het opslaan herstart de flight controller."
+        "message": "Zet de drone voor het opslaan vlak op tafel. De flight controller start dan opnieuw op."
     },
     "alignSaved": {
-        "message": "{{setting}} staat opgeslagen op de flight controller."
+        "message": "De flight controller heeft {{setting}} opgeslagen."
     },
     "alignUnknown": {
-        "message": "Deze firmware geeft de bordrichting niet door. Vraag iemand van DroneTeam om die te controleren."
+        "message": "Deze firmware geeft niet door hoe het bord gedraaid is. Vraag iemand van DroneTeam om het te controleren."
     },
     "alignFailed": {
         "message": "Het opslaan van de bordrichting is mislukt. Vraag iemand van DroneTeam om hulp."
     },
     "alignWhy": {
-        "message": "Met deze instelling weet Betaflight hoe ver het bord gedraaid zit ten opzichte van de neus. Op de DronoBox is dat 270° met de klok mee, dus draait Betaflight elke meting eerst 270° terug. De waterpas uit de vorige stap is met de oude instelling gemeten. Na het opslaan meet de drone hem opnieuw."
+        "message": "Het bord in je DronoBox zit 270° met de klok mee gedraaid ten opzichte van de neus. Betaflight draait elke meting 270° terug en weet zo welke kant de drone op kantelt. Na het opslaan kalibreert de drone opnieuw met de nieuwe instelling."
     },
     "levelTitle": {
         "message": "Kalibreer de versnellingsmeter"
     },
     "levelLead": {
-        "message": "De versnellingsmeter voelt waar beneden is. Door te kalibreren leert de drone wat vlak is."
+        "message": "Met de versnellingsmeter bepaalt de drone waar beneden is. Nu laat je hem zien wanneer hij waterpas staat."
     },
     "levelTask": {
-        "message": "Zet de drone op een vlakke tafel en laat los. Na twee seconden stilliggen kalibreert hij vanzelf."
+        "message": "Zet de drone op een vlakke tafel en laat hem los. Zodra hij twee seconden stilstaat, begint de kalibratie vanzelf."
     },
     "levelWhy": {
-        "message": "In angle mode zet de drone zichzelf recht als je de sticks loslaat. Hij gebruikt de versnellingsmeter om te weten wat recht is. Klopt de kalibratie niet, dan drijft de drone weg. Stilliggen helpt ook de gyroscoop. Vlak na het opstarten meet die wat hij in rust aangeeft, en tot dat klaar is loopt het model achter je drone aan."
+        "message": "In Angle-modus gebruikt de drone de versnellingsmeter om weer recht te komen als je de sticks loslaat. Kalibreer je hem op een scheve tafel, dan kan hij wegdrijven. Ook de gyroscoop moet bij het opstarten even in rust meten. Tot die tijd kan het model wat achterlopen op je bewegingen."
     },
     "safetyTitle": {
         "message": "Voordat de motoren draaien"
@@ -147,7 +147,7 @@
         "message": "De accu is aangesloten"
     },
     "safetyBatteryHelp": {
-        "message": "De motoren draaien op de accu, niet op USB. Sluit hem aan op de stroomverdeler terwijl de propellers eraf zijn, en laat de USB-kabel erin."
+        "message": "De motoren hebben stroom van de accu nodig. Sluit de accu pas aan op de stroomverdeler als alle vier de propellers eraf zijn. Laat de USB-kabel aangesloten."
     },
     "safetyContinue": {
         "message": "Start de motortest"
@@ -156,7 +156,7 @@
         "message": "Motortest"
     },
     "motorsLead": {
-        "message": "Laat elke motor draaien, kijk welke kant hij op draait en kies het antwoord."
+        "message": "Test de motoren één voor één. Kijk van bovenaf en kies de draairichting die je zag."
     },
     "motorsEnable": {
         "message": "Motortest inschakelen"
@@ -174,7 +174,7 @@
         "message": "Motor {{n}}"
     },
     "motorsQuestion": {
-        "message": "Welke kant draaide hij op, van bovenaf gezien?"
+        "message": "Welke kant draaide de motor op, van bovenaf gezien?"
     },
     "motorsCw": {
         "message": "Met de klok mee"
@@ -192,7 +192,7 @@
         "message": "M{{n}} draait de goede kant op."
     },
     "motorsWrong": {
-        "message": "M{{n}} draait de verkeerde kant op. Koppel de accu los, wissel twee van de drie draden tussen deze motor en zijn ESC om, sluit de accu weer aan en test opnieuw."
+        "message": "M{{n}} draait de verkeerde kant op. Koppel de accu los. Verwissel twee van de drie draden tussen de motor en de ESC. Sluit daarna de accu weer aan en test opnieuw."
     },
     "motorsRetry": {
         "message": "Opnieuw testen"
@@ -204,7 +204,7 @@
         "message": "Alle motoren draaien goed"
     },
     "motorsWhy": {
-        "message": "Elke draaiende propeller duwt het frame ook de andere kant op. Met twee propellers per draairichting heffen die krachten elkaar op. Om de drone links- of rechtsom te draaien, laat de flight controller het ene diagonale paar sneller draaien en het andere langzamer."
+        "message": "Een draaiende propeller duwt het frame de andere kant op. Doordat er twee linksom en twee rechtsom draaien, heffen die draaikrachten elkaar op. Om de drone te draaien laat de flight controller één diagonaal paar sneller draaien en het andere langzamer."
     },
     "posFrontLeft": {
         "message": "linksvoor"
@@ -222,16 +222,16 @@
         "message": "Voor je eerste vlucht"
     },
     "doneLead": {
-        "message": "Je drone is helemaal gecheckt. Vraag iemand van DroneTeam om er nog even naar te kijken en je te helpen met vliegen."
+        "message": "Je bent klaar met instellen. Vraag iemand van DroneTeam om je drone na te kijken en je te helpen bij je eerste vlucht."
     },
     "doneProps": {
-        "message": "Koppel de accu los en zet elke propeller op een motor die dezelfde kant op draait"
+        "message": "Laat de accu losgekoppeld terwijl je de propellers monteert. Controleer bij elke propeller of de draairichting klopt met die van de motor."
     },
     "doneHover": {
         "message": "Begin met laag zweven"
     },
     "doneDisconnect": {
-        "message": "Druk op Verbreek verbinding. Koppel de accu los en daarna de USB-kabel."
+        "message": "Druk op Verbreek verbinding. Koppel eerst de accu los en daarna de USB-kabel."
     },
     "instructorMenu": {
         "message": "Instructeursmodus"
@@ -240,7 +240,7 @@
         "message": "Instructeursmodus"
     },
     "instructorText": {
-        "message": "Vul je pincode in om alle Betaflight-instellingen te openen. Ga terug naar de workshopmodus als je klaar bent."
+        "message": "Voer je pincode in om alle instellingen van Betaflight te openen. Ga terug naar de workshopmodus als je klaar bent."
     },
     "instructorPin": {
         "message": "Pincode"
@@ -267,13 +267,13 @@
         "message": "Kitinstellingen herstellen"
     },
     "instructorBaselineMissing": {
-        "message": "Er zijn nog geen kitinstellingen opgeslagen. Vraag de workshoporganisator om ze toe te voegen."
+        "message": "Er zijn nog geen instellingen voor deze kit opgeslagen. Vraag de organisator van de workshop om ze toe te voegen."
     },
     "instructorBaselineOk": {
         "message": "Kitinstellingen hersteld. De flight controller start opnieuw op."
     },
     "instructorBaselineFailed": {
-        "message": "Herstellen van de kitinstellingen is mislukt:"
+        "message": "Het herstellen van de instellingen is mislukt."
     },
     "logoByline": {
         "message": "DroneTeam Twente"
@@ -288,13 +288,13 @@
         "message": "Stel je drone in"
     },
     "welcomeLead": {
-        "message": "Controleer je drone stap voor stap voor de eerste vlucht en ontdek hoe elk onderdeel werkt."
+        "message": "Sluit je DronoBox aan om voor je eerste vlucht de onderdelen te controleren en de sensoren te testen."
     },
     "welcomeStep1": {
         "message": "Sluit de USB-kabel aan"
     },
     "welcomeStep1Help": {
-        "message": "Sluit de drone met een micro-USB-kabel aan op je laptop. De accu blijft nog los."
+        "message": "Sluit de drone met een micro-USB-kabel aan op je laptop. Laat de accu losgekoppeld."
     },
     "welcomeStep2": {
         "message": "Druk op Verbind"
@@ -306,7 +306,7 @@
         "message": "Staat je drone er niet bij?"
     },
     "welcomeTrouble1": {
-        "message": "Probeer een USB-kabel die data doorgeeft. Een kabel die alleen kan opladen werkt niet."
+        "message": "Controleer of je USB-kabel ook gegevens doorgeeft. Met een kabel die alleen kan opladen lukt het niet."
     },
     "welcomeTrouble2": {
         "message": "Probeer een andere USB-poort van de laptop."
@@ -315,7 +315,7 @@
         "message": "Gebruik Chrome of Edge voor de USB-verbinding."
     },
     "welcomeTrouble4": {
-        "message": "Nog steeds niks? Vraag iemand van DroneTeam."
+        "message": "Nog steeds geen drone in de lijst? Vraag iemand van DroneTeam om hulp."
     },
     "welcomeFooter": {
         "message": "Gemaakt door DroneTeam Twente met Betaflight, open-source software voor flight controllers (GPL-3.0)."
@@ -327,7 +327,7 @@
         "message": "Stap overslaan"
     },
     "welcomeResume": {
-        "message": "Maak verbinding om verder te gaan bij stap {{n}}, {{step}}."
+        "message": "Maak opnieuw verbinding om verder te gaan bij stap {{n}} ({{step}})."
     },
     "stepOf": {
         "message": "{{n}} van {{total}}"
@@ -342,58 +342,58 @@
         "message": "Controleer je drone"
     },
     "meetLead": {
-        "message": "Je DronoBox bestaat uit acht onderdelen. Kies er één in het schema, zoek hem op je drone en controleer hem."
+        "message": "Kies een onderdeel in het schema, zoek het op je drone en controleer het. Zo loop je alle acht onderdelen langs."
     },
     "meetDone": {
-        "message": "Volgende: kalibreren"
+        "message": "Verder met kalibreren"
     },
     "partFrame": {
         "message": "Frame"
     },
     "partFrameFact": {
-        "message": "De 3D-geprinte romp en de vier armen waar al het andere aan vastzit. De armen zijn open vakwerk, zodat ze stijf zijn zonder zwaar te worden."
+        "message": "Het frame bestaat uit de 3D-geprinte romp en vier armen. Door de open driehoeken zijn de armen stevig en toch licht."
     },
     "partFc": {
         "message": "Flight controller"
     },
     "partFcFact": {
-        "message": "Het brein van de drone. Dit F4V3S-bord draait Betaflight en heeft de versnellingsmeter en de gyroscoop aan boord die je in de volgende stappen test. Duizenden keren per seconde rekent het uit hoe de drone kantelt en vertelt het elke motor hoe hard hij moet duwen."
+        "message": "Op dit F4V3S-bord draait Betaflight. Het bord leest duizenden keren per seconde de sensoren uit en past het toerental van de motoren aan. Straks test je de versnellingsmeter en de gyroscoop."
     },
     "partPdb": {
         "message": "Stroomverdeler"
     },
     "partPdbFact": {
-        "message": "Het Matek-bord verdeelt de stroom van de accu over de vier ESC's. Daarnaast maakt het er een stabiele 5 V van voor de flight controller."
+        "message": "Het Matek-bord verdeelt de stroom van de accu over de vier ESC’s en levert een stabiele spanning van 5 V aan de flight controller."
     },
     "partEsc": {
         "message": "ESC"
     },
     "partEscFact": {
-        "message": "Afkorting van electronic speed controller. Elke motor heeft een eigen LittleBee 20 A. Die schakelt de accustroom om de beurt door de drie draden van de motor, en hoe snel hij schakelt bepaalt hoe snel de motor draait."
+        "message": "ESC staat voor electronic speed controller. Elke motor heeft een eigen LittleBee 20 A. Die regelt het toerental door de stroom tussen de drie motordraden te schakelen."
     },
     "partMotor": {
         "message": "Motor"
     },
     "partMotorFact": {
-        "message": "De X2807 laat de propeller draaien. Hij heeft 1300 KV, wat betekent dat hij zonder propeller ongeveer 1300 toeren per minuut per volt draait. Met een volle accu is dat zo'n 16.000 toeren per minuut."
+        "message": "De X2807-motor laat de propeller draaien. De aanduiding 1300 KV betekent dat de motor zonder propeller ongeveer 1.300 toeren per minuut per volt draait. Met een volle accu is dat zo’n 16.000 toeren per minuut."
     },
     "partProp": {
         "message": "Propeller"
     },
     "partPropFact": {
-        "message": "De propellers van 8 inch duwen lucht naar beneden, en daardoor stijgt de drone op. Twee draaien met de klok mee en twee tegen de klok in, zodat hun draaikrachten elkaar opheffen en de drone niet om zijn as tolt."
+        "message": "De propellers van 8 inch duwen lucht omlaag en tillen zo de drone op. Twee draaien met de klok mee en twee tegen de klok in. Zo draait het frame bij het opstijgen niet mee."
     },
     "partReceiver": {
         "message": "Ontvanger"
     },
     "partReceiverFact": {
-        "message": "De RadioMaster RP2 vangt het radiosignaal op van de zender in je handen."
+        "message": "De RadioMaster RP2 ontvangt het signaal van je handzender."
     },
     "partBattery": {
         "message": "Accu"
     },
     "partBatteryFact": {
-        "message": "Deze 3S LiPo heeft drie cellen van 3,7 V achter elkaar, samen zo'n 11 V, en een capaciteit van 2200 mAh. Er zit veel energie in voor zijn formaat, dus prik er nooit in en laat de draden elkaar nooit raken."
+        "message": "Deze LiPo-accu van 2200 mAh heeft drie cellen van 3,7 V in serie (3S). Samen leveren ze ongeveer 11 V. Prik nooit in de accu en laat de draden elkaar nooit raken."
     },
     "axisRoll": {
         "message": "Roll"
@@ -408,31 +408,31 @@
         "message": "De ESC"
     },
     "escLead": {
-        "message": "De ESC laat de motor draaien door om de beurt stroom door de drie draden te sturen. Hier gaat het flink vertraagd, zodat je elke stap kunt zien."
+        "message": "Kijk hoe de ESC de stroom tussen de drie motordraden schakelt. De animatie speelt vertraagd af, zodat je elke stap kunt volgen."
     },
     "escFact2": {
         "message": "Koppel op een echte drone eerst de accu los voordat je motordraden verwisselt."
     },
     "escNext": {
-        "message": "Volgende: de richtingpuzzel"
+        "message": "Naar de richtingspuzzel"
     },
     "sandboxTitle": {
         "message": "Laat hem zweven"
     },
     "sandboxLead": {
-        "message": "Tik op een motor om hem andersom te laten draaien en stijg dan op. Het is maar een simulatie, dus de echte motoren blijven uit."
+        "message": "Tik op een motor om de draairichting om te keren en probeer op te stijgen. Je oefent in een simulatie. De echte motoren blijven uit."
     },
     "sandbox_stable": {
-        "message": "Hij zweeft. Twee propellers draaien met de klok mee en twee tegen de klok in, dus hun draaikrachten heffen elkaar op. Elk paar zit schuin tegenover elkaar."
+        "message": "De drone blijft zweven. Motoren die schuin tegenover elkaar zitten, draaien dezelfde kant op. Zo heffen de draaikrachten van de twee paren elkaar op."
     },
     "sandbox_spinCw": {
-        "message": "Hij tolt met de klok mee, omdat meer propellers tegen de klok in draaien."
+        "message": "Er draaien meer propellers tegen de klok in. Daardoor draait het frame met de klok mee."
     },
     "sandbox_spinCcw": {
-        "message": "Hij tolt tegen de klok in, omdat meer propellers met de klok mee draaien."
+        "message": "Er draaien meer propellers met de klok mee. Daardoor draait het frame tegen de klok in."
     },
     "sandbox_unstable": {
-        "message": "Hij gaat wiebelen en slaat om, omdat de flight controller met de verkeerde motoren corrigeert."
+        "message": "De flight controller probeert de drone met de verkeerde motoren recht te trekken. Daardoor gaat de drone wiebelen en slaat hij om."
     },
     "sandboxTakeOff": {
         "message": "Opstijgen"
@@ -450,10 +450,10 @@
         "message": "Gebruik een virtuele drone"
     },
     "gameTitle": {
-        "message": "Doe de kanteling na"
+        "message": "Kantel de drone"
     },
     "gameLead": {
-        "message": "Zes houdingen, zo snel als je kunt. Kantel je drone tot de stip in de ring zit en houd hem daar."
+        "message": "Kantel de drone tot de stip in de ring zit en houd hem daar. Hoe snel lukt dat bij alle zes de standen?"
     },
     "gameStart": {
         "message": "Spelen"
@@ -474,7 +474,7 @@
         "message": "Sleep om te draaien"
     },
     "axisReference": {
-        "message": "De contour laat zien hoe hij vlak ligt."
+        "message": "De omtrek laat zien hoe de drone waterpas staat."
     },
     "stageHint": {
         "message": "Sleep om rond te kijken"
@@ -507,7 +507,7 @@
         "message": "Zet hem in elkaar"
     },
     "axisDemoHint": {
-        "message": "Sleep het model of gebruik de pijltjestoetsen. Pak je drone op en het model volgt hem weer."
+        "message": "Sleep het model of gebruik de pijltjestoetsen. Zodra je de drone oppakt, volgt het model je bewegingen weer."
     },
     "axisRollMove": {
         "message": "Opzij kantelen"
@@ -519,10 +519,10 @@
         "message": "Links of rechts draaien"
     },
     "still_tilted": {
-        "message": "Scheef. Zet hem op een vlakke tafel."
+        "message": "De drone staat scheef. Zet hem op een vlakke tafel."
     },
     "still_moving": {
-        "message": "Beweegt. Laat los en wacht."
+        "message": "Laat de drone los en wacht tot hij stilstaat."
     },
     "still_holding": {
         "message": "Stil laten liggen…"
@@ -546,7 +546,7 @@
         "message": "Wissel twee draden"
     },
     "escVerdict_idle": {
-        "message": "Schuif de snelheid omhoog of druk op Eén stap om te beginnen."
+        "message": "Schuif de snelheid omhoog of druk op Eén stap."
     },
     "escVerdict_cw": {
         "message": "De motor draait met de klok mee."
@@ -555,16 +555,16 @@
         "message": "De motor draait tegen de klok in."
     },
     "escVerdict_swapped": {
-        "message": "Er zijn twee draden gewisseld, dus hij draait de andere kant op."
+        "message": "Door twee draden te verwisselen heb je de draairichting omgekeerd."
     },
     "sandboxHint_spin": {
-        "message": "Elke propeller duwt het frame de andere kant op dan hij zelf draait. Draai motoren om tot er twee met de klok mee en twee tegen de klok in draaien."
+        "message": "Elke propeller duwt het frame de andere kant op. Verander de draairichting van de motoren tot er twee linksom en twee rechtsom draaien."
     },
     "sandboxHint_adjacent": {
-        "message": "Motoren die dezelfde kant op draaien zitten naast elkaar. Ze horen schuin tegenover elkaar."
+        "message": "De motoren die dezelfde kant op draaien zitten naast elkaar. Ze horen schuin tegenover elkaar te zitten."
     },
     "sandboxHint_mirrored": {
-        "message": "Goed patroon, maar andersom. Betaflight verwacht dat M1 (rechtsachter) met de klok mee draait, dus draai alle vier om."
+        "message": "De paren zitten op de juiste plek, maar M1 rechtsachter hoort met de klok mee te draaien. Keer de draairichting van alle vier de motoren om."
     },
     "twistLabel": {
         "message": "Draaikracht op het frame"
@@ -579,7 +579,7 @@
         "message": "Tegen de klok in"
     },
     "motorsFlipMotor": {
-        "message": "Motor {{n}}, {{direction}}. Tik om hem om te draaien."
+        "message": "Motor {{n}}, {{direction}}. Tik om de draairichting om te keren."
     },
     "motorsOff": {
         "message": "Motortest uit"
@@ -603,43 +603,43 @@
         "message": "Gecontroleerd"
     },
     "meetNotRight": {
-        "message": "Klopt het niet? Vraag iemand van DroneTeam voordat je verdergaat."
+        "message": "Twijfel je ergens over? Vraag iemand van DroneTeam om mee te kijken voordat je verdergaat."
     },
     "partFrameCheck": {
-        "message": "Houd de romp vast en beweeg elke arm voorzichtig heen en weer. Er mag niets wiebelen of kraken, en geen enkele schroef mag los zitten."
+        "message": "Houd de romp vast en beweeg elke arm voorzichtig heen en weer. Let op losse schroeven. Niets mag wiebelen of kraken."
     },
     "partFcCheck": {
-        "message": "Hij ligt plat in het midden van het frame en beweegt niet als je er zachtjes op drukt. Er raakt geen losse draad de soldeerpads."
+        "message": "Controleer of het bord vlak in het midden van het frame ligt. Het mag niet verschuiven als je er zacht op drukt. Zorg dat er geen losse draden tegen de soldeervlakjes komen."
     },
     "partPdbCheck": {
-        "message": "Rode draden gaan naar +, zwarte naar −. Elke soldeerverbinding is glanzend en glad, en geen kale draad raakt een andere."
+        "message": "Rode draden horen bij + en zwarte bij −. Kijk of de soldeerverbindingen glad zijn en glanzen. Blanke draden mogen elkaar niet raken."
     },
     "partEscCheck": {
-        "message": "Elke ESC zit stevig vast op zijn arm. Volg de draden en kijk of de stroomdraden naar de stroomverdeler gaan en de signaaldraad naar de flight controller."
+        "message": "Controleer of elke ESC stevig op de arm zit. Volg de voedingsdraden naar de stroomverdeler en de signaalkabel naar de flight controller."
     },
     "partMotorCheck": {
-        "message": "Elke motor zit stevig vastgeschroefd. Draai hem met de hand rond. Hij moet vrij draaien, zonder schuren of knarsen."
+        "message": "Controleer of elke motor stevig vastzit. Draai hem met de hand rond. Dat moet soepel gaan, zonder schuren of knarsen."
     },
     "partPropCheck": {
-        "message": "Laat de propellers er nog af. Ze gaan er pas helemaal aan het eind op, elk passend bij de draairichting van zijn motor."
+        "message": "Laat de propellers er voorlopig af. Pas aan het eind zet je elke propeller op een motor met dezelfde draairichting."
     },
     "partReceiverCheck": {
-        "message": "Hij zit vast, en de antenne blijft uit de buurt van waar de propellers gaan draaien."
+        "message": "Controleer of de ontvanger vastzit en of de propellers de antenne niet kunnen raken."
     },
     "partBatteryCheck": {
-        "message": "Houd hem los tot de veiligheidsstap. Kijk of de accu niet opgezwollen, gedeukt of gescheurd is."
+        "message": "Laat de accu losgekoppeld tot de veiligheidsstap. Controleer of hij bol staat, deuken heeft of gescheurd is."
     },
     "relevelTitle": {
-        "message": "Opnieuw kalibreren voor de nieuwe richting"
+        "message": "Opnieuw kalibreren voor de nieuwe stand van het bord"
     },
     "escOff": {
         "message": "uit"
     },
     "escMotorLabel": {
-        "message": "Motor van bovenaf. Spoel {{plus}} is Z en spoel {{minus}} is N."
+        "message": "Motor van bovenaf. Spoel {{plus}} is de zuidpool en spoel {{minus}} de noordpool."
     },
     "escNow": {
-        "message": "Stap {{n}} van 6. Spoel {{plus}} is Z, spoel {{minus}} is N en door spoel {{off}} loopt geen stroom. De magneet draait zijn N naar {{plus}}."
+        "message": "Stap {{n}} van 6. Spoel {{plus}} is de zuidpool en {{minus}} de noordpool. Door {{off}} loopt geen stroom. De noordpool van de magneet draait naar {{plus}}."
     },
     "escStepOne": {
         "message": "Eén stap"
@@ -648,31 +648,31 @@
         "message": "Zo werkt het"
     },
     "escHow1Title": {
-        "message": "Stroom maakt een magneet"
+        "message": "De spoel wordt een magneet"
     },
     "escHow1Body": {
-        "message": "Als er stroom door een spoel loopt, wordt hij een magneet. De kant naar het midden wordt N of Z, afhankelijk van de richting van de stroom."
+        "message": "Als er stroom door een spoel loopt, wordt die magnetisch. Keer je de stroom om, dan wisselt de pool aan de binnenkant van noord (N) naar zuid (Z) of andersom."
     },
     "escHow2Title": {
         "message": "Tegenpolen trekken elkaar aan"
     },
     "escHow2Body": {
-        "message": "De magneet in het midden draait zijn N naar de Z-spoel en zijn Z naar de N-spoel."
+        "message": "De magneet in het midden draait met zijn noordpool naar een zuidpool en met zijn zuidpool naar een noordpool."
     },
     "escHow3Title": {
-        "message": "Rondjes draaien"
+        "message": "De motor blijft draaien"
     },
     "escHow3Body": {
-        "message": "Bij elke stap schuift één pool een spoel verder, dus de magneet blijft ze achterna draaien. Wissel twee draden en de polen gaan de andere kant op, en de motor ook."
+        "message": "Bij elke stap verschuift de ESC één pool naar de volgende spoel. De magneet draait mee. Verwissel in het model twee draden en kijk hoe de motor van richting verandert."
     },
     "escNextHint": {
-        "message": "Probeer eerst de snelheidsschuif en Wissel twee draden."
+        "message": "Probeer de schuifregelaar voor de snelheid en druk op Wissel twee draden."
     },
     "welcomeVirtualTitle": {
         "message": "Geen drone bij je?"
     },
     "welcomeVirtualHelp": {
-        "message": "Elke stap werkt ook met een virtuele DronoBox die je met de muis kantelt en draait."
+        "message": "Je kunt alle stappen oefenen met een virtuele DronoBox. Kantel en draai de drone met je muis of toetsenbord."
     },
     "virtualTitle": {
         "message": "Virtuele drone"
@@ -687,10 +687,10 @@
         "message": "Neerleggen"
     },
     "virtualPadLabel": {
-        "message": "Virtuele drone van bovenaf. Druk naar een kant om die kant omlaag te kantelen. Sleep de buitenste ring om hem te draaien."
+        "message": "Virtuele drone van bovenaf. Druk op een kant om die omlaag te kantelen. Sleep de buitenste ring om de drone te draaien."
     },
     "virtualKeys": {
-        "message": "Pijltjestoetsen kantelen, Q en E draaien, spatie legt hem neer"
+        "message": "Kantel met de pijltjestoetsen, draai met Q en E en zet de drone neer met de spatiebalk."
     },
     "virtualNose": {
         "message": "Neus"
@@ -720,16 +720,16 @@
         "message": "{{n}}° linksom"
     },
     "virtualHint_level": {
-        "message": "Leg hem neer en blijf eraf. Als hij twee seconden vlak en stil ligt, kalibreert hij."
+        "message": "Zet de drone neer. Zodra hij twee seconden vlak en stil staat, begint de kalibratie."
     },
     "virtualHint_align": {
-        "message": "Druk naar de neus om hem omlaag te kantelen. Laat los en hij blijft gekanteld terwijl je de instellingen probeert."
+        "message": "Druk bij de neus om hem omlaag te kantelen. De drone blijft zo staan als je loslaat. Nu kun je de instellingen uitproberen."
     },
     "virtualHint_gyro": {
-        "message": "Kantel hem alle kanten op en sleep de buitenste ring om hem op tafel te draaien."
+        "message": "Kantel de drone verschillende kanten op. Sleep de buitenste ring om hem te draaien."
     },
     "virtualHint_done": {
-        "message": "Klaar. Pak hem op en speel er zo lang mee als je wilt."
+        "message": "Je kunt de virtuele drone nog steeds oppakken en draaien."
     },
     "meetMapLabel": {
         "message": "De acht onderdelen en hoe ze verbonden zijn"
@@ -756,25 +756,25 @@
         "message": "De flight controller en de stroomverdeler zitten midden in de romp. Op elke arm zitten een motor en zijn ESC."
     },
     "partFcLinks": {
-        "message": "Krijgt 5 V van de stroomverdeler en je stickbewegingen van de ontvanger. Hij stuurt een snelheidssignaal naar elk van de vier ESC's."
+        "message": "De stroomverdeler levert 5 V. De ontvanger geeft de bewegingen van je sticks door aan de flight controller. Die stuurt een snelheidssignaal naar elke ESC."
     },
     "partPdbLinks": {
-        "message": "De stroom komt binnen van de accu en gaat door naar de vier ESC's en de flight controller."
+        "message": "Volg de accukabel naar de stroomverdeler. Van daaruit gaat de stroom naar de vier ESC’s en de flight controller."
     },
     "partEscLinks": {
-        "message": "De stroom komt van de stroomverdeler en een snelheidssignaal van de flight controller. Drie draden gaan naar de motor."
+        "message": "De ESC krijgt stroom van de stroomverdeler en een snelheidssignaal van de flight controller. Drie draden verbinden de ESC met de motor."
     },
     "partMotorLinks": {
-        "message": "De drie draden komen van de ESC, en de propeller zit erbovenop."
+        "message": "Drie draden verbinden de motor met de ESC. De propeller komt op de as."
     },
     "partPropLinks": {
-        "message": "Zit op de motor en draait net zo snel als de motor."
+        "message": "De propeller zit op de motoras en draait even snel als de motor."
     },
     "partReceiverLinks": {
-        "message": "Geeft je stickbewegingen via één signaaldraad door aan de flight controller."
+        "message": "Via één signaaldraad geeft de ontvanger je stickbewegingen door aan de flight controller."
     },
     "partBatteryLinks": {
-        "message": "Gaat met de XT60-stekker in de stroomverdeler. Alles op de drone draait erop."
+        "message": "De XT60-stekker van de accu past op de stroomverdeler. Die voorziet de rest van de drone van stroom."
     },
     "escSpeedHint": {
         "message": "Een echte ESC schakelt duizenden keren per seconde."
@@ -795,7 +795,7 @@
         "message": "Hoe snel de drone de afgelopen seconden draaide"
     },
     "gyroStillHint": {
-        "message": "Houd hem nu stil onder een hoek. De lijnen worden vlak, want de gyro voelt draaien, niet scheef staan. Tik op een as om die draaiing op het model te zien."
+        "message": "Houd de drone nu stil onder een hoek. Zodra je stopt met draaien, worden de lijnen weer vlak. Tik op een as om die beweging op het model te zien."
     },
     "gyroAxesDone": {
         "message": "{{done}} van {{total}} assen gedraaid"
@@ -834,6 +834,387 @@
         "message": "Laat los en hij stopt."
     },
     "motorsLeadVirtual": {
-        "message": "Laat elke motor draaien, kijk op het 3D-model welke kant hij op draait en kies het antwoord."
+        "message": "Laat één motor tegelijk draaien. Kijk op het 3D-model welke kant de motor op draait en kies die richting."
+    },
+    "buildTitle": {
+        "message": "Bouw je drone"
+    },
+    "buildLead": {
+        "message": "Begin met de vier armen. Tijdens het bouwen kun je het model draaien, een stap opnieuw afspelen of de originele foto’s bekijken."
+    },
+    "buildStart": {
+        "message": "Start met bouwen"
+    },
+    "buildContinue": {
+        "message": "Ga verder"
+    },
+    "buildReady": {
+        "message": "Al gebouwd? Ga naar instellen"
+    },
+    "buildOverview": {
+        "message": "Overzicht"
+    },
+    "buildAssembly": {
+        "message": "Montage"
+    },
+    "buildConnect": {
+        "message": "Instellen"
+    },
+    "buildBack": {
+        "message": "Terug"
+    },
+    "buildForward": {
+        "message": "Volgende stap"
+    },
+    "buildFinish": {
+        "message": "Verder naar instellen"
+    },
+    "buildModel": {
+        "message": "3D-model"
+    },
+    "buildPhoto": {
+        "message": "Foto"
+    },
+    "buildSource": {
+        "message": "The Drone Bible · p. {{page}} · Fig. {{figure}}"
+    },
+    "buildOpen": {
+        "message": "Open de voorbeeldfoto"
+    },
+    "buildClose": {
+        "message": "Foto sluiten"
+    },
+    "buildMove": {
+        "message": "Sleep om te draaien"
+    },
+    "buildSeparate": {
+        "message": "Uit elkaar"
+    },
+    "buildFit": {
+        "message": "In elkaar"
+    },
+    "buildPlay": {
+        "message": "Montage afspelen"
+    },
+    "buildPause": {
+        "message": "Pauzeren"
+    },
+    "buildPosition": {
+        "message": "Voortgang van de montage"
+    },
+    "buildSteps": {
+        "message": "{{n}} stappen"
+    },
+    "buildParts": {
+        "message": "Op de werkbank"
+    },
+    "buildKit": {
+        "message": "Geprinte arm"
+    },
+    "buildESC": {
+        "message": "Snelheidsregelaar (ESC)"
+    },
+    "buildMotor": {
+        "message": "Motor"
+    },
+    "buildShort": {
+        "message": "Korte schroeven"
+    },
+    "buildWasher": {
+        "message": "Sluitringen"
+    },
+    "buildPDB": {
+        "message": "Stroomverdeler (PDB)"
+    },
+    "buildFC": {
+        "message": "Flight controller"
+    },
+    "buildBody": {
+        "message": "Geprinte behuizing"
+    },
+    "buildStandoff": {
+        "message": "Zwarte kunststof afstandsbussen"
+    },
+    "buildArms": {
+        "message": "Gemonteerde armen"
+    },
+    "buildBase": {
+        "message": "Gemonteerde behuizing"
+    },
+    "buildLong": {
+        "message": "Lange zilveren schroeven"
+    },
+    "buildLid": {
+        "message": "Deksel"
+    },
+    "buildArm": {
+        "message": "Armen"
+    },
+    "buildPower": {
+        "message": "Stroomverdeling"
+    },
+    "buildController": {
+        "message": "Flight controller"
+    },
+    "buildFrame": {
+        "message": "Frame"
+    },
+    "buildCover": {
+        "message": "Deksel en eindcontrole"
+    },
+    "buildRepeat": {
+        "message": "Maak vier armen. Bij twee armen komen de draden rechts naar buiten en bij de andere twee links."
+    },
+    "buildHint": {
+        "message": "Open een foto om te zien hoe de kabels lopen."
+    },
+    "buildPrevious": {
+        "message": "Vorige foto"
+    },
+    "buildNext": {
+        "message": "Volgende foto"
+    },
+    "buildGroup": {
+        "message": "Stap {{n}} van {{total}}"
+    },
+    "buildSetupHint": {
+        "message": "Montage bekijken"
+    },
+    "buildUnder": {
+        "message": "Onderaanzicht"
+    },
+    "buildTop": {
+        "message": "Bovenaanzicht"
+    },
+    "buildSortTitle": {
+        "message": "Leg één arm klaar"
+    },
+    "buildSortText": {
+        "message": "Leg de onderdelen voor één arm klaar. Je hebt een inbussleutel nodig om de schroeven vast te draaien."
+    },
+    "buildRouteTitle": {
+        "message": "Voer de ESC-kabels door"
+    },
+    "buildRouteText": {
+        "message": "Steek eerst de signaalkabel (dunne zwarte en witte draden) door de opening in de arm. Voer daarna de voedingskabel (dikke zwarte en rode draden) door hetzelfde gat."
+    },
+    "buildEscBoltsTitle": {
+        "message": "Zet de ESC vast"
+    },
+    "buildEscBoltsText": {
+        "message": "Leg de ESC op de twee messing schroefbussen. Draai de twee korte schroeven licht aan met twee vingers aan de inbussleutel."
+    },
+    "buildSeatTitle": {
+        "message": "Plaats de motor"
+    },
+    "buildSeatText": {
+        "message": "Steek de motordraden door het gat in de arm, met de messing stekkers voorop. Plaats de motor daarna in de uitsparing aan het ronde uiteinde van de arm."
+    },
+    "buildRingsTitle": {
+        "message": "Plaats de sluitringen"
+    },
+    "buildRingsText": {
+        "message": "Draai de arm om. Leg in elk van de vier verzonken gaten een sluitring. Controleer of ze vlak liggen."
+    },
+    "buildMotorBoltsTitle": {
+        "message": "Zet de motor vast"
+    },
+    "buildMotorBoltsText": {
+        "message": "Steek de vier korte schroeven door de sluitringen. Draai ze iets steviger aan dan de ESC-schroeven, zonder te forceren. Soms moet je de schroeven en de motor naar elkaar toe drukken."
+    },
+    "buildCoupleTitle": {
+        "message": "Verbind de motordraden"
+    },
+    "buildCoupleText": {
+        "message": "Steek de drie messing motorstekkers in de bijbehorende stekkers van de ESC. Je eerste arm is klaar."
+    },
+    "buildFourTitle": {
+        "message": "Controleer de vier armen"
+    },
+    "buildFourText": {
+        "message": "Herhaal de stappen voor de andere drie armen. Vergelijk je werk met de foto. Bij twee armen moeten de draden rechts naar buiten komen en bij twee armen links."
+    },
+    "buildBoardTitle": {
+        "message": "Leg de behuizing klaar"
+    },
+    "buildBoardText": {
+        "message": "Leg de geprinte behuizing, de stroomverdeler (PDB) en de vier zwarte kunststof afstandsbussen klaar. Vanaf nu hoef je elke stap maar één keer te doen."
+    },
+    "buildMainTitle": {
+        "message": "Voer de hoofdkabel door"
+    },
+    "buildMainText": {
+        "message": "Steek de grootste gele stekker (XT60) van de stroomverdeler door het gat in de bodem van de behuizing. Laat de accu losgekoppeld."
+    },
+    "buildPairsTitle": {
+        "message": "Voer de vier kleine stekkers door"
+    },
+    "buildPairsText": {
+        "message": "Steek twee van de kleine gele stekkers (XT30) door de gaten in de wand bij de hoofdkabel. Voer de andere twee door de gaten in de tegenoverliggende wand."
+    },
+    "buildPostsTitle": {
+        "message": "Plaats de afstandsbussen"
+    },
+    "buildPostsText": {
+        "message": "Lijn de stroomverdeler uit met de schroefgaten in de bodem. Draai de vier zwarte afstandsbussen eerst losjes in en draai ze daarna met de hand helemaal vast. Laat het draadje met de kleinste zwarte stekker voorlopig los."
+    },
+    "buildAlignTitle": {
+        "message": "Lijn de pijlen uit"
+    },
+    "buildAlignText": {
+        "message": "Plaats de flight controller op de zwarte afstandsbussen. Lijn de witte pijl op het bord uit met de pijl op de bodem van de behuizing. De micro-USB-poort hoort voor de laatste vrije opening te zitten."
+    },
+    "buildFastenTitle": {
+        "message": "Zet de controller vast"
+    },
+    "buildFastenText": {
+        "message": "Zet de flight controller vast met de vier korte schroeven. Draai ze eerst alle vier losjes in en daarna handvast. Gebruik net als bij de ESC twee vingers aan de inbussleutel."
+    },
+    "buildPinsTitle": {
+        "message": "Sluit de voeding aan"
+    },
+    "buildPinsText": {
+        "message": "Zoek de losse voedingskabel van de stroomverdeler. Op de flight controller zit één rood-zwart paar zonder witte pin ernaast. Sluit de kabel daarop aan, rood op rood en zwart op zwart."
+    },
+    "buildGatherTitle": {
+        "message": "Leg het frame klaar"
+    },
+    "buildGatherText": {
+        "message": "Leg de gemonteerde behuizing, de vier armen en de vier lange zilveren schroeven klaar. Schuif op elke schroef een sluitring, zoals op figuur 22."
+    },
+    "buildJoinTitle": {
+        "message": "Bevestig de armen"
+    },
+    "buildJoinText": {
+        "message": "Steek een lange zilveren schroef met sluitring in elke arm. Schuif de arm van bovenaf in de sleuf. De draden horen naast de voedingskabels van de behuizing uit te komen. Op figuur 23 zit de schroef goed, maar zitten de draden aan de verkeerde kant. Draai de schroef iets verder dan handvast."
+    },
+    "buildPlugsTitle": {
+        "message": "Sluit de voedingskabels van de ESC’s aan"
+    },
+    "buildPlugsText": {
+        "message": "Sluit elk van de vier gele ESC-stekkers aan op de voedingskabel die ernaast uit de behuizing komt."
+    },
+    "buildSignalTitle": {
+        "message": "Leg de signaalkabels"
+    },
+    "buildSignalText": {
+        "message": "Steek elke zwart-witte signaalkabel door hetzelfde gat als de voedingskabel. Wikkel hem er niet omheen, anders is hij te kort. Gebruik de aansluitingen met alleen een witte en een zwarte pin. Sluit wit aan op wit en zwart op zwart. Laat de rode pin vrij."
+    },
+    "buildCloseTitle": {
+        "message": "Pas het deksel"
+    },
+    "buildCloseText": {
+        "message": "Controleer of er geen draden over de rand liggen. Leg het deksel op de behuizing om te kijken of het past. Draai de zwarte sluitingen een halve slag (180°) over het deksel."
+    },
+    "buildDoneTitle": {
+        "message": "Klaar om in te stellen"
+    },
+    "buildDoneText": {
+        "message": "Vergelijk je frame met de foto. De accu en de propellers krijg je later. Laat ze eraf terwijl je de flight controller instelt."
+    },
+    "buildWatch": {
+        "message": "Speel af"
+    },
+    "buildReplay": {
+        "message": "Opnieuw"
+    },
+    "cuePrev": {
+        "message": "Vorige handeling"
+    },
+    "cueNext": {
+        "message": "Volgende handeling"
+    },
+    "cueThin": {
+        "message": "Signaalkabel"
+    },
+    "cueThick": {
+        "message": "Voedingskabel"
+    },
+    "cuePlaceEsc": {
+        "message": "Plaats de ESC"
+    },
+    "cueScrew": {
+        "message": "Plaats de schroeven"
+    },
+    "cueThreadMotor": {
+        "message": "Voer de motordraden door"
+    },
+    "cueLowerMotor": {
+        "message": "Plaats de motor"
+    },
+    "cueRing": {
+        "message": "Plaats de sluitringen"
+    },
+    "cuePlugMotor": {
+        "message": "Sluit de motordraden aan"
+    },
+    "cueMainLead": {
+        "message": "Hoofdvoedingskabel"
+    },
+    "cueSmall": {
+        "message": "XT30-paar {{n}} / {{total}}"
+    },
+    "cueLowerBoard": {
+        "message": "Lijn het PDB uit"
+    },
+    "cuePost": {
+        "message": "Plaats de bussen"
+    },
+    "cueTightenPost": {
+        "message": "Draai de bussen vast"
+    },
+    "cueStartScrew": {
+        "message": "Plaats de vier schroeven"
+    },
+    "cueTighten": {
+        "message": "Draai de schroeven vast"
+    },
+    "cueSupply": {
+        "message": "Voeding van de controller"
+    },
+    "cueArm": {
+        "message": "Plaats de eerste arm"
+    },
+    "cueConnect": {
+        "message": "Voedingsstekkers {{n}} / {{total}}"
+    },
+    "cueControl": {
+        "message": "Signaalpaar {{n}} / {{total}}"
+    },
+    "cueLid": {
+        "message": "Plaats het deksel"
+    },
+    "cueLock": {
+        "message": "Vergrendel het deksel"
+    },
+    "traceTitle": {
+        "message": "Waar lopen de kabels naartoe?"
+    },
+    "traceFrame": {
+        "message": "Frame"
+    },
+    "tracePower": {
+        "message": "Voeding"
+    },
+    "traceSignal": {
+        "message": "Signaal"
+    },
+    "traceMotor": {
+        "message": "Motor"
+    },
+    "traceFrameText": {
+        "message": "Kies een kabel om te zien hoe die door het frame loopt. Draai het model om de onderkant te bekijken."
+    },
+    "tracePowerText": {
+        "message": "Volg de dikke draden van de accustekker naar het stroomverdeelbord. Dat verdeelt de stroom over de vier ESC’s. Twee dunnere draden voeden de vluchtcontroller."
+    },
+    "traceSignalText": {
+        "message": "De vluchtcontroller vertelt elke ESC hoe snel de motor moet draaien. De witte draad geeft dat signaal door. De zwarte draad is de massa."
+    },
+    "traceMotorText": {
+        "message": "Kijk onder de arm. De ESC schakelt de stroom door deze drie draden om de beurt in en uit. Zo draait de motor. De messing stekkers verbinden de motordraden met de ESC."
+    },
+    "cueOtherArms": {
+        "message": "Plaats de andere drie armen"
     }
 }

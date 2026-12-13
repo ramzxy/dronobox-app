@@ -227,7 +227,11 @@ export default defineConfig({
             registerType: "prompt",
             workbox: {
                 // DronoBox fork: the kit mesh too, so the 3D drone works offline at workshops.
-                globPatterns: ["**/*.{js,css,html,ico,png,svg,json,mcm,gltf}", "dronobox/*.bin"],
+                globPatterns: [
+                    "**/*.{js,css,html,ico,png,svg,json,mcm,gltf}",
+                    "dronobox/*.bin",
+                    "dronobox/assembly/*.jpg",
+                ],
                 // 5MB
                 maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
             },
@@ -236,7 +240,8 @@ export default defineConfig({
                 name: pkg.displayName,
                 short_name: pkg.productName,
                 description: pkg.description,
-                theme_color: "#ffffff",
+                theme_color: "#04070c",
+                background_color: "#04070c",
                 icons: [
                     {
                         src: "/images/pwa/pwa-192-192.png",

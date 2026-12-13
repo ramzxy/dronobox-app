@@ -56,7 +56,7 @@ export const DRONOBOX_KIT = {
      * Soft lock for the full Betaflight interface. It keeps curious hands out of PID tuning
      * during a workshop; it is not a security boundary. Change it per event if needed.
      */
-    instructorPin: "0063",
+    instructorPin: "2000",
 
     /**
      * The team's known-good configuration, applied by "Reset kit" in instructor mode.

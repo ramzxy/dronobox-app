@@ -1,9 +1,10 @@
 <template>
     <BaseTab tab-name="dronobox">
-        <div class="dbx dark dronobox-backdrop">
+        <AssemblyWorkshop v-if="reviewBuild" review @return="reviewBuild = false" />
+        <div v-show="!reviewBuild" class="dbx dark dronobox-backdrop">
             <header class="dbx__bar">
                 <div class="dbx__brand">
-                    <strong>DronoBox</strong>
+                    <DronoBoxLogo />
                     <span v-if="isVirtual" class="dbx__virtual">
                         <UIcon name="i-lucide-monitor" />{{ $t("dronobox:virtualTitle") }}
                     </span>
@@ -80,6 +81,14 @@
                             <template v-if="store.step === 'meet'">
                                 <h1>{{ $t("dronobox:meetTitle") }}</h1>
                                 <p class="dbx__lead">{{ $t("dronobox:meetLead") }}</p>
+                                <UButton
+                                    size="sm"
+                                    color="neutral"
+                                    variant="outline"
+                                    icon="i-lucide-box"
+                                    :label="$t('dronobox:buildSetupHint')"
+                                    @click="reviewBuild = true"
+                                />
                                 <PartsMap
                                     :active="activePart"
                                     :checked="store.checkedParts"
@@ -429,6 +438,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import BaseTab from "./BaseTab.vue";
+import DronoBoxLogo from "@/components/dronobox/DronoBoxLogo.vue";
+import AssemblyWorkshop from "@/components/dronobox/AssemblyWorkshop.vue";
 import KitStageView from "@/components/dronobox/KitStageView.vue";
 import EscLesson from "@/components/dronobox/EscLesson.vue";
 import AlignLesson from "@/components/dronobox/AlignLesson.vue";
@@ -458,6 +469,7 @@ import {
 import { sandboxOutcome } from "@/dronobox/sandbox";
 import { alignmentName, previewTilt, type AlignTurn } from "@/dronobox/alignment";
 
+const reviewBuild = ref(false);
 const store = useDronoBoxStore();
 const dialog = useDialog();
 const instructorOpen = ref(false);
@@ -1127,17 +1139,12 @@ onBeforeUnmount(() => {
         border-bottom: 1px solid var(--dronobox-line);
     }
     &__brand {
-        display: grid;
-        gap: 0.15rem;
-        line-height: 1;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        --team-logo-height: 2.15rem;
 
-        strong {
-            font-size: 1.15rem;
-            font-weight: 660;
-            font-stretch: 112%;
-            letter-spacing: -0.02em;
-        }
-        span {
+        > :where(span:not(.droneteam-logo)) {
             font-family: var(--dronobox-font-mono);
             font-size: 0.7rem;
             color: var(--dronobox-ink-faint);
@@ -1261,8 +1268,13 @@ onBeforeUnmount(() => {
     }
     &__lesson-inner {
         display: grid;
-        gap: 1.35rem;
+        gap: 1rem;
         align-content: start;
+
+        > button {
+            justify-self: start;
+            min-height: 2.25rem;
+        }
 
         h1 {
             margin: 0 0 0.15rem;
@@ -1310,8 +1322,9 @@ onBeforeUnmount(() => {
         align-items: flex-start;
         gap: 0.55rem;
         margin: 0;
-        padding: 0.15rem 0 0.15rem 0.9rem;
-        border-left: 2px solid currentColor;
+        padding: 0.8rem 1rem;
+        border-radius: 0.5rem;
+        background: var(--dronobox-panel);
         line-height: 1.45;
 
         .iconify {
@@ -1325,7 +1338,7 @@ onBeforeUnmount(() => {
         }
         &.is-warn {
             color: var(--dronobox-ink);
-            border-left-color: var(--dronobox-warn);
+            background: color-mix(in srgb, var(--dronobox-warn) 10%, var(--dronobox-bg-2));
 
             .iconify {
                 color: var(--dronobox-warn);
@@ -1342,10 +1355,9 @@ onBeforeUnmount(() => {
 
         h2 {
             margin: 0 0 0.4rem;
-            font-family: var(--dronobox-font-mono);
-            font-size: 0.74rem;
-            font-weight: 500;
-            color: var(--dronobox-accent);
+            font-size: 0.95rem;
+            font-weight: 620;
+            color: var(--dronobox-ink);
         }
         p {
             margin: 0;
@@ -1375,22 +1387,24 @@ onBeforeUnmount(() => {
     &__partcard {
         display: grid;
         gap: 0.75rem;
-        padding: 0.9rem 1.1rem 1rem;
-        border-radius: 1rem;
-        background: var(--dronobox-panel);
-        box-shadow: inset 0 0 0 1px var(--dronobox-line);
+        padding: 0.5rem 0 1rem;
     }
     &__partcard-head {
         display: flex;
         align-items: center;
         gap: 0.1rem;
-        margin: -0.3rem -0.4rem -0.4rem 0;
+        margin-bottom: -0.4rem;
 
-        span {
+        > span {
             margin-right: auto;
-            font-family: var(--dronobox-font-mono);
-            font-size: 0.72rem;
-            color: var(--dronobox-ink-faint);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.85rem;
+            color: var(--dronobox-ink-soft);
+        }
+        button {
+            min-height: 2.25rem;
+            min-width: 2.25rem;
+            justify-content: center;
         }
     }
     &__partcard-body {
@@ -1432,9 +1446,7 @@ onBeforeUnmount(() => {
     }
     &__partcard-links {
         margin: 0;
-        padding-left: 0.8rem;
-        border-left: 2px solid var(--dronobox-line-strong);
-        font-size: 0.9rem;
+        font-size: 0.95rem;
         line-height: 1.5;
         color: var(--dronobox-ink-soft);
     }
@@ -1446,9 +1458,8 @@ onBeforeUnmount(() => {
 
         h3 {
             margin: 0;
-            font-family: var(--dronobox-font-mono);
-            font-size: 0.72rem;
-            font-weight: 500;
+            font-size: 0.95rem;
+            font-weight: 620;
             color: var(--dronobox-accent);
         }
         p {
@@ -1480,9 +1491,8 @@ onBeforeUnmount(() => {
         gap: 0.35rem 0.6rem;
         padding: 0.65rem 0.85rem;
         border-radius: 0.9rem;
-        background: var(--dronobox-chip);
-        box-shadow: inset 0 0 0 1px var(--dronobox-line);
-        backdrop-filter: blur(10px);
+        background: var(--dronobox-panel);
+        box-shadow: inset 0 0 0 1px var(--dronobox-line-strong);
 
         label {
             grid-column: 1 / -1;
@@ -1491,9 +1501,8 @@ onBeforeUnmount(() => {
             color: var(--dronobox-ink);
         }
         span {
-            font-family: var(--dronobox-font-mono);
-            font-size: 0.68rem;
-            color: var(--dronobox-ink-faint);
+            font-size: 0.78rem;
+            color: var(--dronobox-ink-soft);
         }
         input {
             width: 100%;
@@ -1666,7 +1675,10 @@ onBeforeUnmount(() => {
     // stage
     &__stage {
         position: relative;
-        background: radial-gradient(ellipse 70% 60% at 50% 46%, var(--dronobox-bg-2), var(--dronobox-bg-0));
+        background: radial-gradient(ellipse at 50% 43%, var(--dronobox-studio), var(--dronobox-bg-2) 76%);
+        .kit-stage__label.is-active {
+            z-index: 1;
+        }
     }
     &__hud {
         position: absolute;
@@ -1706,7 +1718,11 @@ onBeforeUnmount(() => {
     @media (max-width: 960px) {
         &__bar {
             flex-wrap: wrap;
-            padding: 0.75rem 1rem;
+            padding: 0.65rem 1rem;
+            gap: 0.5rem 1rem;
+        }
+        &__bar-actions {
+            margin-left: auto;
         }
         &__progress {
             order: 3;
@@ -1729,8 +1745,38 @@ onBeforeUnmount(() => {
             position: sticky;
             top: 0;
             z-index: 2;
-            background: var(--dronobox-bg-1);
             border-bottom: 1px solid var(--dronobox-line);
+
+            .kit-stage__toolbar {
+                inset: 0.5rem 0.75rem auto;
+            }
+            // Keep each interactive anchor on the model without stacking labels on a small screen.
+            .kit-stage__label.is-dim.is-visible {
+                font-size: 0;
+                padding: 0.35rem;
+                margin: -0.75rem;
+                border: 0;
+                background: transparent;
+                opacity: 1;
+                &::before {
+                    content: "";
+                    display: block;
+                    width: 0.72rem;
+                    height: 0.72rem;
+                    border: 2px solid var(--dronobox-panel);
+                    border-radius: 50%;
+                    background: var(--dronobox-ink);
+                }
+            }
+        }
+        &__stage-assembly {
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 0.5rem;
+            padding: 0.45rem 0.75rem;
+            gap: 0.12rem 0.55rem;
+            width: min(94%, 23rem);
+            grid-template-columns: auto minmax(0, 1fr) auto;
         }
         &__lesson {
             padding: 1.25rem 1rem 2rem;
@@ -1743,40 +1789,15 @@ onBeforeUnmount(() => {
 }
 
 .dbx-fade-enter-active,
-.dbx-fade-leave-active {
-    transition: opacity 0.2s var(--dronobox-ease-soft);
+.dbx-fade-leave-active,
+.dbx-swap-enter-active,
+.dbx-swap-leave-active {
+    transition: opacity 0.15s var(--dronobox-ease-soft);
 }
 .dbx-fade-enter-from,
-.dbx-fade-leave-to {
-    opacity: 0;
-}
-
-.dbx-swap-enter-active {
-    transition:
-        opacity 0.35s var(--dronobox-ease-soft),
-        transform 0.55s var(--dronobox-ease-out);
-}
-.dbx-swap-leave-active {
-    transition:
-        opacity 0.14s ease-in,
-        transform 0.14s ease-in;
-}
-.dbx-swap-enter-from {
-    opacity: 0;
-    transform: translateY(12px);
-}
+.dbx-fade-leave-to,
+.dbx-swap-enter-from,
 .dbx-swap-leave-to {
     opacity: 0;
-    transform: translateY(-4px);
-}
-@media (prefers-reduced-motion: reduce) {
-    .dbx-swap-enter-active,
-    .dbx-swap-leave-active {
-        transition: opacity 0.15s linear;
-    }
-    .dbx-swap-enter-from,
-    .dbx-swap-leave-to {
-        transform: none;
-    }
 }
 </style>

@@ -81,6 +81,21 @@ describe("DronoBox scene lifecycle", () => {
         vi.useRealTimers();
     });
 
+    it("waits for the new camera and abandons a step skipped before its close-up", () => {
+        const framed = vi.fn();
+        stage.onBuildFramed = framed;
+        stage.update({ build: { id: "Route", angle: "auto", spread: 1 } });
+        stage.start();
+        vi.advanceTimersByTime(180);
+        expect(framed).not.toHaveBeenCalled();
+        stage.update({ build: { id: "Fasten", angle: "auto", spread: 1 } });
+        vi.advanceTimersByTime(2000);
+        expect(framed).toHaveBeenCalledTimes(1);
+        expect(framed).toHaveBeenCalledWith("Fasten");
+        stage.update({ build: { id: "Fasten", angle: "auto", spread: 0 } });
+        vi.advanceTimersByTime(2700);
+        expect(framed).toHaveBeenCalledTimes(1);
+    });
     it("stops rendering a settled lesson and wakes on zoom", () => {
         stage.update({ shot: "meet" });
         stage.start();

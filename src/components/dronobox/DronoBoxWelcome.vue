@@ -1,24 +1,6 @@
 <template>
-    <div class="dronobox-welcome dark dronobox-backdrop">
-        <section class="dronobox-welcome__copy">
-            <div class="dronobox-welcome__top">
-                <div class="dronobox-welcome__brand">
-                    <strong>DronoBox</strong>
-                    <span>DroneTeam Twente</span>
-                </div>
-                <div class="dronobox-welcome__lang" role="group" :aria-label="$t('dronobox:welcomeLanguage')">
-                    <UButton
-                        v-for="lang in LANGUAGES"
-                        :key="lang.code"
-                        size="xs"
-                        :variant="currentLanguage === lang.code ? 'soft' : 'ghost'"
-                        color="neutral"
-                        :label="lang.label"
-                        @click="setLanguage(lang.code)"
-                    />
-                </div>
-            </div>
-
+    <AssemblyWorkshop :start-at-setup="!!resume" @instructor="instructorOpen = true">
+        <div class="dronobox-welcome">
             <div class="dronobox-welcome__body">
                 <h1 class="dronobox-welcome__title">{{ $t("dronobox:welcomeTitle") }}</h1>
                 <p class="dronobox-welcome__lead">{{ $t("dronobox:welcomeLead") }}</p>
@@ -83,27 +65,9 @@
                     {{ $t("dronobox:instructorMenu") }}
                 </button>
             </p>
-        </section>
-
-        <KitStageView
-            class="dronobox-welcome__stage"
-            :input="{ shot: lookInside ? 'meet' : 'hero', assembly: lookInside ? 1 : 0 }"
-            draggable
-        >
-            <div class="dronobox-welcome__inspect" @pointerdown.stop>
-                <span>{{ $t("dronobox:welcomeModel") }}</span>
-                <UButton
-                    color="neutral"
-                    variant="outline"
-                    :icon="lookInside ? 'i-lucide-box' : 'i-lucide-layers-3'"
-                    :aria-pressed="lookInside"
-                    :label="$t(lookInside ? 'dronobox:welcomeAssemble' : 'dronobox:welcomeLookInside')"
-                    @click="lookInside = !lookInside"
-                />
-            </div>
-        </KitStageView>
-        <InstructorDialog v-model:open="instructorOpen" />
-    </div>
+        </div>
+    </AssemblyWorkshop>
+    <InstructorDialog v-model:open="instructorOpen" />
 </template>
 
 <script setup lang="ts">
@@ -114,12 +78,11 @@ import { DRONOBOX_STEPS, useDronoBoxStore } from "@/stores/dronobox";
 import ConnectButton from "@/components/device-picker/ConnectButton.vue";
 import DeviceHandler from "@/js/device_handler";
 import { connectDisconnect } from "@/js/serial_backend";
-import KitStageView from "./KitStageView.vue";
+import AssemblyWorkshop from "./AssemblyWorkshop.vue";
 import InstructorDialog from "./InstructorDialog.vue";
 
 const store = useDronoBoxStore();
 const instructorOpen = ref(false);
-const lookInside = ref(false);
 
 // Every lesson also works without a kit: Betaflight's virtual flight controller, with the
 // DronoBox's own virtual drone answering for the sensors (see stores/dronoboxVirtual.ts).
@@ -141,86 +104,22 @@ const resume = computed(() => {
         step: i18n.getMessage(`dronobox:step${name.charAt(0).toUpperCase()}${name.slice(1)}`),
     };
 });
-
-const LANGUAGES = [
-    { code: "en", label: "English" },
-    { code: "nl", label: "Nederlands" },
-];
-
-const currentLanguage = ref(i18n.getCurrentLocale().split("-")[0]);
-
-function setLanguage(code: string): void {
-    i18n.changeLanguage(code);
-    currentLanguage.value = code;
-}
 </script>
-
 <style lang="less">
 .dronobox-welcome {
-    --ui-primary: var(--dronobox-accent);
-    display: grid;
-    grid-template-columns: minmax(24rem, 34rem) minmax(0, 1fr);
-    width: 100%;
-    min-height: 100%;
-
-    &__copy {
-        display: flex;
-        flex-direction: column;
-        gap: 2rem;
-        padding: 1.5rem clamp(1.5rem, 3.5vw, 3.5rem) 2rem;
-        background: var(--dronobox-bg-0);
-        border-right: 1px solid var(--dronobox-line);
-    }
-    &__top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    &__brand {
-        display: grid;
-        line-height: 1.05;
-
-        strong {
-            font-size: 1.2rem;
-            font-weight: 660;
-            font-stretch: 112%;
-            letter-spacing: -0.02em;
-        }
-        span {
-            margin-top: 0.15rem;
-            font-family: var(--dronobox-font-mono);
-            font-size: 0.7rem;
-            color: var(--dronobox-ink-faint);
-        }
-    }
-    &__lang {
-        display: flex;
-        gap: 0.25rem;
-    }
     &__body {
         display: grid;
-        gap: 1.5rem;
-        margin: auto 0;
-    }
-    &__title {
-        margin: 0;
-        font-size: clamp(2.75rem, 4.4vw, 4.25rem);
-        color: var(--dronobox-ink);
-    }
-    &__lead {
-        margin: 0;
-        max-width: 30em;
-        font-size: 1.15rem;
-        line-height: 1.5;
-        color: var(--dronobox-ink-soft);
+        gap: 1.2rem;
+        min-width: 0;
+        .dronobox-welcome__title {
+            margin: 0;
+        }
     }
     &__resume {
         display: flex;
         align-items: center;
         gap: 0.6rem;
         margin: 0;
-        padding: 0.15rem 0 0.15rem 0.9rem;
-        border-left: 2px solid var(--dronobox-accent);
         font-weight: 560;
 
         .iconify {
@@ -232,19 +131,15 @@ function setLanguage(code: string): void {
     }
     &__steps {
         display: grid;
-        margin: 0.5rem 0 0;
+        margin: 0.25rem 0 0;
+        gap: 1rem;
         padding: 0;
         list-style: none;
 
         li {
             display: flex;
-            gap: 1rem;
+            gap: 0.5rem;
             align-items: baseline;
-            padding: 0.9rem 0;
-            border-top: 1px solid var(--dronobox-line);
-        }
-        li:last-child {
-            border-bottom: 1px solid var(--dronobox-line);
         }
         div {
             display: grid;
@@ -254,14 +149,15 @@ function setLanguage(code: string): void {
             font-size: 1.02rem;
             color: var(--dronobox-ink);
         }
-        span {
+        div span {
             color: var(--dronobox-ink-soft);
             line-height: 1.45;
+            text-wrap: pretty;
         }
     }
     &__num {
         flex: none;
-        width: 1.75rem;
+        width: 1.5rem;
         font-family: var(--dronobox-font-mono);
         font-size: 0.8rem;
         font-variant-numeric: tabular-nums;
@@ -271,8 +167,7 @@ function setLanguage(code: string): void {
         display: grid;
         gap: 0.5rem;
         justify-items: start;
-        max-width: 22rem;
-        margin-top: 0.4rem;
+        margin: 0.25rem 0 0.5rem;
 
         .sidebar-connect {
             width: 100%;
@@ -285,22 +180,19 @@ function setLanguage(code: string): void {
             }
         }
 
-        // Betaflight's split connect button, as the main site's primary pill with the device
-        // picker as a separate round button beside it.
         .sidebar-connect__group {
             gap: 0.5rem;
         }
         .sidebar-connect__group > button {
             height: 3rem;
             margin: 0;
-            border-radius: 999px;
+            border-radius: 1rem;
             transition:
-                background-color 0.25s var(--dronobox-ease-soft),
-                box-shadow 0.25s var(--dronobox-ease-soft),
-                transform 0.4s var(--dronobox-ease-out);
+                background-color 0.2s var(--dronobox-ease-soft),
+                box-shadow 0.2s var(--dronobox-ease-soft);
         }
         .sidebar-connect__main {
-            background: var(--dronobox-button);
+            background: var(--dronobox-accent);
             color: var(--dronobox-on-accent);
             font-size: 1rem;
             font-weight: 600;
@@ -324,14 +216,11 @@ function setLanguage(code: string): void {
         }
     }
     &__virtual {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        max-width: 30rem;
-        padding: 0.9rem 1rem;
-        border-radius: 0.9rem;
-        box-shadow: inset 0 0 0 1px var(--dronobox-line-strong);
+        display: grid;
+        gap: 0.85rem;
+        padding: 1.25rem 0 0.25rem;
+        border-top: 1px solid var(--dronobox-line);
+        justify-items: start;
 
         div {
             display: grid;
@@ -341,13 +230,14 @@ function setLanguage(code: string): void {
             font-size: 0.95rem;
             color: var(--dronobox-ink);
         }
-        span {
-            font-size: 0.85rem;
-            line-height: 1.4;
+        div span {
+            font-size: 0.94rem;
+            line-height: 1.5;
             color: var(--dronobox-ink-soft);
         }
         button {
-            flex: none;
+            min-height: 2.5rem;
+            padding: 0 0.95rem;
         }
     }
     &__trouble {
@@ -366,9 +256,9 @@ function setLanguage(code: string): void {
             line-height: 1.45;
         }
     }
-    &__footer {
-        margin: 0;
-        font-size: 0.78rem;
+    p.dronobox-welcome__footer {
+        margin: 1.5rem 0 0;
+        font-size: 0.8rem;
         color: var(--dronobox-ink-faint);
 
         a,
@@ -386,33 +276,13 @@ function setLanguage(code: string): void {
             cursor: pointer;
         }
     }
-    &__inspect {
-        position: absolute;
-        inset: auto 1.5rem 1.5rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        span {
-            color: var(--dronobox-ink-soft);
-            font-size: 0.8rem;
+    @media (max-width: 850px) {
+        &__body {
+            gap: 0.8rem;
         }
-    }
-    &__stage {
-        min-height: 26rem;
-        background: radial-gradient(ellipse 70% 60% at 50% 48%, var(--dronobox-bg-2), var(--dronobox-bg-0));
-    }
-
-    @media (max-width: 960px) {
-        grid-template-columns: 1fr;
-
-        &__stage {
-            order: -1;
-            height: 38svh;
-            min-height: 16rem;
-        }
-        &__copy {
-            padding: 1.25rem 1rem 2rem;
+        &__steps {
+            gap: 0.75rem;
+            font-size: 0.94rem;
         }
     }
 }

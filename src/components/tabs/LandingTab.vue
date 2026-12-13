@@ -4,8 +4,8 @@
         <div v-else class="content_wrapper">
             <div class="content_top">
                 <div class="logowrapper">
-                    <img src="/images/bf_logo_white.svg" alt="" />
-                    <div v-html="$t('defaultWelcomeIntro')"></div>
+                    <DronoBoxLogo />
+                    <div>{{ $t("dronobox:welcomeFooter") }}</div>
                 </div>
             </div>
             <SponsorTile sponsor-type="landing" />
@@ -103,6 +103,7 @@
 import { defineComponent, ref } from "vue";
 import BaseTab from "./BaseTab.vue";
 import SponsorTile from "../sponsor/SponsorTile.vue";
+import DronoBoxLogo from "../dronobox/DronoBoxLogo.vue";
 import DronoBoxWelcome from "../dronobox/DronoBoxWelcome.vue";
 import { i18n } from "../../js/localization";
 import { useDronoBoxStore } from "../../stores/dronobox";
@@ -112,6 +113,7 @@ export default defineComponent({
     components: {
         BaseTab,
         SponsorTile,
+        DronoBoxLogo,
         DronoBoxWelcome,
     },
     setup() {
@@ -250,14 +252,9 @@ export default defineComponent({
             text-align: center;
         }
 
-        img {
-            width: 600px;
-            margin: 5px;
-        }
-
-        span {
-            font-size: 22px;
-            font-weight: 300;
+        .droneteam-logo {
+            --team-logo-height: 4.5rem;
+            margin: 0.5rem;
         }
     }
 
@@ -316,21 +313,12 @@ export default defineComponent({
         }
     }
 
-    @media all and (max-width: 575px) {
-        .logowrapper {
-            width: auto;
-            img {
-                width: auto;
-            }
-        }
-    }
-
     @media all and (max-width: 575px), all and (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
         .content_top {
             height: auto;
             padding: 10px 20px;
         }
-        .logowrapper img {
+        .logowrapper .droneteam-logo {
             display: none;
         }
     }

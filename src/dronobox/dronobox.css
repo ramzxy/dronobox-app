@@ -58,6 +58,7 @@
     --dronobox-ease-soft: cubic-bezier(0.25, 1, 0.5, 1);
 
     --dronobox-brand: #0063ad;
+    --dronobox-studio: #203d60;
     /* droneteamtwente.nl stage: #04070c ground, #0a0f17 one step up, dark-paper surfaces for panels */
     --dronobox-bg-0: #04070c;
     --dronobox-bg-1: #04070c;
@@ -207,7 +208,7 @@
 
 .dronobox-backdrop input[type="range"] {
     accent-color: var(--axis, var(--dronobox-accent));
-    background: transparent !important;
+    background-color: transparent !important;
     border: 0 !important;
     padding: 0 !important;
 }

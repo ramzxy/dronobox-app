@@ -19,6 +19,7 @@
  * If not, see <http://www.gnu.org/licenses/>.
  */
 
+import { resetAssembly } from "@/composables/dronobox/useAssembly";
 import { defineStore } from "pinia";
 import { computed, reactive, ref, watch } from "vue";
 import { DRONOBOX_KIT, type SpinDirection } from "@/dronobox/kit";
@@ -138,6 +139,7 @@ export const useDronoBoxStore = defineStore("dronobox", () => {
     }
 
     function resetProgress(): void {
+        resetAssembly();
         step.value = "meet";
         completed.value = [];
         checkedParts.value = [];

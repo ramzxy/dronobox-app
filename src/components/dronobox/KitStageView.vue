@@ -67,12 +67,32 @@
                 />
             </div>
         </div>
+        <div v-if="input.build && pins.length" class="kit-stage__pins">
+            <template v-for="pin in pins" :key="pin.label">
+                <div class="kit-stage__pin" :style="{ left: pin.x + 'px', top: pin.y + 'px' }">
+                    <i
+                        :style="{
+                            width: Math.hypot(pin.dx, pin.dy) + 'px',
+                            transform: 'rotate(' + Math.atan2(pin.dy, pin.dx) + 'rad)',
+                        }"
+                    ></i>
+                    <component
+                        :is="input.build.id === 'Overview' ? 'button' : 'span'"
+                        :style="{ left: pin.dx + 'px', top: pin.dy + 'px' }"
+                        @pointerdown.stop
+                        @click="emit('chapter', pin.label)"
+                        >{{ $t("dronobox:build" + pin.label) }}</component
+                    >
+                </div>
+            </template>
+        </div>
         <slot />
     </div>
 </template>
 
 <script setup lang="ts">
 import { markRaw, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import type { BuildPin, BuildView } from "@/dronobox/stage/AssemblyRig";
 import { loadKitMesh } from "@/dronobox/stage/kitMesh";
 import { KIT_PARTS, KitStage, type KitPart, type LabelAnchor, type StageInput } from "@/dronobox/stage/KitStage";
 
@@ -90,11 +110,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
+    framed: [id: BuildView["id"]];
+    chapter: [label: string];
     pick: [part: KitPart];
     hover: [part: KitPart | null];
     turn: [delta: number];
 }>();
 
+const pins = ref<BuildPin[]>([]);
 const root = ref<HTMLElement | null>(null);
 const canvas = ref<HTMLCanvasElement | null>(null);
 const state = ref<"loading" | "ready" | "failed">("loading");
@@ -193,6 +216,8 @@ function resetView(): void {
     stage?.resetView();
 }
 
+defineExpose({ resetView });
+
 function onWheel(event: WheelEvent): void {
     if (!props.draggable || !stage) {
         return;
@@ -215,6 +240,10 @@ onMounted(async () => {
         }
         stage = markRaw(new KitStage(canvas.value, geometries));
         stage.onAnchors = placeLabels;
+        stage.onBuildFramed = (id) => emit("framed", id);
+        stage.onBuildPins = (next) => {
+            pins.value = next;
+        };
         stage.update({ ...props.input, highlight: props.highlight ?? null });
         observer = new ResizeObserver(([entry]) => {
             stage?.resize(entry.contentRect.width, entry.contentRect.height);
@@ -352,6 +381,48 @@ onBeforeUnmount(() => {
         opacity: 0.6;
     }
 
+    &__pins {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+    &__pin {
+        position: absolute;
+        &::before {
+            content: "";
+            position: absolute;
+            inset: -3px;
+            border-radius: 100%;
+            background: var(--dronobox-button);
+            box-shadow: 0 0 0 4px rgba(90, 174, 245, 0.36);
+        }
+        i {
+            position: absolute;
+            height: 1px;
+            background: var(--dronobox-accent);
+            transform-origin: left center;
+            opacity: 0.8;
+        }
+        > :is(button, span) {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+            display: block;
+            box-shadow: 0 0 0 1px var(--dronobox-line-strong);
+            background: var(--dronobox-chip);
+            font-size: 0.78rem;
+            font-weight: 580;
+            color: var(--dronobox-ink);
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.5rem;
+        }
+        > button {
+            pointer-events: auto;
+            &:hover {
+                box-shadow: 0 0 0 1px var(--dronobox-accent);
+            }
+        }
+    }
     &__status {
         position: absolute;
         left: 50%;
